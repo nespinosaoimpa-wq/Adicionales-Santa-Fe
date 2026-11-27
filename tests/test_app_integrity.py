@@ -136,6 +136,12 @@ class TestAppIntegrity(unittest.TestCase):
             router_code = f.read()
         self.assertIn("pauseAdRequests", router_code)
 
+        for cfg_name in ["vercel.json", "firebase.json"]:
+            with open(os.path.join(WORKSPACE_ROOT, cfg_name), "r", encoding="utf-8") as f:
+                cfg_raw = f.read()
+            self.assertNotIn("SAMEORIGIN", cfg_raw, f"{cfg_name} X-Frame-Options SAMEORIGIN blocks AdSense Preview iframe")
+            self.assertIn("adsense.google.com", cfg_raw, f"{cfg_name} must allow AdSense Preview framing")
+
 if __name__ == "__main__":
     unittest.main()
 
