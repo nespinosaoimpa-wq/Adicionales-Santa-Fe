@@ -22,9 +22,12 @@ function renderAgenda(container) {
         .filter(s => new Date(s.date + 'T' + (s.time || '00:00')) > new Date())
         .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
 
+    const hasCursosAccess = (typeof window._hasCursosAccess === 'function') && window._hasCursosAccess();
+    const hasIsepPro = (typeof _isIsepPro === 'function') && _isIsepPro();
+
     const html = `
         <!-- Header -->
-        <header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md px-4 pt-10 pb-3 border-b border-white/5">
+        <header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md px-4 pt-6 pb-2.5 border-b border-white/5">
             <div class="flex justify-between items-center max-w-md mx-auto w-full">
                 <div class="min-w-0">
                     <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Mi Agenda</h1>
@@ -58,134 +61,177 @@ function renderAgenda(container) {
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto px-4 space-y-5 pb-32 max-w-md mx-auto w-full">
+        <main class="flex-1 overflow-y-auto px-4 pt-3 space-y-3 pb-32 max-w-md mx-auto w-full">
 
-            <!-- 🏛️ Tarjeta de Presentación Uiverse.io - Repositorio de Cursos Oficiales ($10.000 Único) -->
-            <div class="card-container uiverse-pricing-card my-1 shadow-2xl">
-                <div class="title-card">
-                    <p>Sumá Puntos en tu Legajo</p>
-                    <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black uppercase tracking-wider backdrop-blur-md">Oficial</span>
-                </div>
-                <div class="card-content">
-                    <div class="title flex items-center justify-between">
-                        <span>REPOSITORIO DE CURSOS</span>
-                        <span class="text-[9px] text-amber-400 font-bold uppercase tracking-wider flex items-center gap-1">
-                            <span class="material-symbols-outlined text-xs text-amber-400">verified</span> CERTIFICADOS
-                        </span>
+            <!-- Promos Compactas (Cursos Oficiales + Simulador ISEP) -->
+            <div class="space-y-2">
+                ${hasCursosAccess ? `
+                    <div onclick="router.navigateTo('#cursos')" class="cursor-pointer px-3 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 hover:border-emerald-400/50 active:scale-[0.99] transition-all">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-emerald-400 text-base shrink-0">verified</span>
+                            <span class="text-[11px] font-bold text-emerald-200 truncate">Repositorio de Cursos Activo · 54 capacitaciones</span>
+                        </div>
+                        <span class="text-[10px] font-black text-emerald-400 shrink-0 flex items-center gap-0.5">Abrir <span class="material-symbols-outlined text-xs">arrow_forward</span></span>
                     </div>
-                    <div class="plain">
-                        <span>$10.000</span>
-                        <span class="text-xs text-slate-400 font-medium">/ suscripción única</span>
-                    </div>
-                    <button type="button" onclick="router.navigateTo('#cursos')" class="card-btn">
-                        <span>VER REPOSITORIO Y ACTIVAR</span>
-                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                    </button>
-                    <div class="card-separate">
-                        <div class="separate"></div>
-                        <span>BENEFICIOS CLAVE</span>
-                        <div class="separate"></div>
-                    </div>
-                    <div class="card-list-features">
-                        <div class="option">
-                            <span class="material-symbols-outlined text-sm text-purple-400 shrink-0">military_tech</span>
-                            <span><strong class="text-white">Mayor Puntaje para Ascenso:</strong> Cursos de hasta <strong class="text-amber-300">86 y 62 Hs cátedra</strong> para sumar el máximo puntaje en antecedentes de concurso policial.</span>
-                        </div>
-                        <div class="option">
-                            <span class="material-symbols-outlined text-sm text-blue-400 shrink-0">schedule</span>
-                            <span><strong class="text-white">100% Asincrónico:</strong> Cursás en tus francos o descansos sin días ni horarios fijos.</span>
-                        </div>
-                        <div class="option">
-                            <span class="material-symbols-outlined text-sm text-indigo-400 shrink-0">devices</span>
-                            <span><strong class="text-white">100% Virtual:</strong> Desde tu celular o PC de guardia con acceso inmediato.</span>
-                        </div>
-                        <div class="option">
-                            <span class="material-symbols-outlined text-sm text-emerald-400 shrink-0">verified</span>
-                            <span><strong class="text-white">Certificación Oficial con QR:</strong> Avalados con validación digital y convenios con líderes tech (Accenture, Microsoft, AWS, Oracle).</span>
-                        </div>
-                        <div class="option">
-                            <span class="material-symbols-outlined text-sm text-cyan-400 shrink-0">info</span>
-                            <span><strong class="text-white">Facilitador de Enlaces:</strong> Brindamos la curaduría y links directos. Cursado y certificación dependen de cada plataforma emisora.</span>
+                ` : `
+                    <!-- 🏛️ Tarjeta Compacta Uiverse.io - Repositorio de Cursos ($10.000 Único) -->
+                    <div onclick="router.navigateTo('#cursos')" class="card-container uiverse-pricing-card compact cursor-pointer group active:scale-[0.99] transition-all">
+                        <div class="card-content">
+                            <div class="flex items-center justify-between gap-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-black italic text-white drop-shadow-[0_0_6px_rgba(47,124,248,0.55)]">Sumá Puntos en tu Legajo</span>
+                                        <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[8px] font-black uppercase">86 y 62hs · QR</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-300 truncate mt-0.5">
+                                        Cursos virtuales asincrónicos (links curados) · <strong class="text-white">$10.000</strong> único
+                                    </p>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); router.navigateTo('#cursos')" class="card-btn compact-btn shrink-0">
+                                    <span>Ver</span>
+                                    <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                `}
+
+                <!-- 🎓 Simulador ISEP Compacto ($5.000) -->
+                ${hasIsepPro ? `
+                    <div onclick="router.navigateTo('#academia')" class="cursor-pointer px-3 py-1.5 rounded-2xl bg-blue-950/70 border border-blue-500/30 flex items-center justify-between gap-2 hover:border-blue-400/50 active:scale-[0.99] transition-all">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-blue-300 text-base shrink-0">quiz</span>
+                            <span class="text-[11px] font-bold text-blue-100 truncate">Simulador ISEP PRO Activo</span>
+                        </div>
+                        <span class="text-[10px] font-black text-blue-300 shrink-0 flex items-center gap-0.5">Practicar <span class="material-symbols-outlined text-xs">arrow_forward</span></span>
+                    </div>
+                ` : `
+                    <div onclick="router.navigateTo('#academia')" class="cursor-pointer bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 px-3 py-2 rounded-2xl text-white shadow-md flex items-center justify-between gap-2 active:scale-[0.99] transition-all border border-blue-500/30 hover:border-blue-400/60">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="size-8 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-lg text-blue-300">quiz</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="text-xs font-black leading-tight truncate">Simulador Ascenso ISEP</h3>
+                                    <span class="text-[8px] font-black uppercase bg-emerald-950/90 text-emerald-300 px-1.5 py-0.5 rounded-full border border-emerald-400/40 shrink-0">$5.000</span>
+                                </div>
+                                <p class="text-[10px] text-slate-300 truncate">Examen policial con manuales oficiales 2026</p>
+                            </div>
+                        </div>
+                        <button type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] shadow flex items-center gap-1 shrink-0">
+                            Ir <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                        </button>
+                    </div>
+                `}
             </div>
-
-            <!-- 🎓 Campus Ascenso Policial Banner (Simulador ISEP $5.000) -->
-            <div onclick="router.navigateTo('#academia')" class="cursor-pointer bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 p-4 rounded-3xl text-white shadow-xl shadow-blue-950/30 flex items-center justify-between relative overflow-hidden group active:scale-[0.98] transition-all border border-blue-500/30 hover:border-blue-400/60">
-                <div class="flex items-center gap-3.5 relative z-10">
-                    <div class="size-11 rounded-2xl bg-blue-500/20 backdrop-blur-md border border-blue-400/30 flex items-center justify-center shrink-0 shadow-inner">
-                        <span class="material-symbols-outlined text-2xl text-blue-300">quiz</span>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[8px] font-black uppercase tracking-widest bg-blue-500/30 text-blue-300 px-2 py-0.5 rounded-full border border-blue-400/30">ISEP 2026</span>
-                            <span class="text-[8px] font-black uppercase tracking-widest bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/40">$5.000</span>
-                        </div>
-                        <h3 class="text-sm font-black leading-tight mt-1">Simulador de Ascenso ISEP</h3>
-                        <p class="text-[10px] text-slate-300 font-medium">Examen policial y preguntas con manuales oficiales.</p>
-                    </div>
-                </div>
-                <button class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs shadow-lg group-hover:bg-blue-500 transition-all flex items-center gap-1 shrink-0 ml-2">
-                    Simulador <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                </button>
-            </div>
-
-            <!-- 🔔 Alertas Operativas Opt-In Card -->
-            ${window.RetentionNotifications ? window.RetentionNotifications.renderOptInCard() : ''}
 
             <!-- Next Shift Hero Card -->
             ${nextShift ? `
-            <section class="mt-4">
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-blue-700 p-6 text-white shadow-xl shadow-primary/20">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="space-y-1">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm">
+            <section>
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-blue-700 p-4 text-white shadow-xl shadow-primary/20">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="space-y-0.5">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/20 backdrop-blur-sm">
                                 Siguiente Servicio
                             </span>
-                            <h2 class="text-xl font-bold">Adicional ${nextShift.type}</h2>
+                            <h2 class="text-base font-bold">Adicional ${nextShift.type}</h2>
                         </div>
-                        <div class="flex flex-col items-end">
-                             <span class="material-symbols-outlined text-slate-900 dark:text-white/80">alarm</span>
+                        <span class="material-symbols-outlined text-white/80 text-xl">alarm</span>
+                    </div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="p-2 bg-white/10 rounded-xl">
+                            <span class="material-symbols-outlined text-2xl">timer</span>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold tracking-tighter leading-none">${nextShift.hours}h</p>
+                            <p class="text-xs opacity-85 mt-0.5">${store.getFormattedDate(nextShift.date)} • ${escapeHTML(nextShift.location)}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-white/10 rounded-xl">
-                            <span class="material-symbols-outlined text-3xl">timer</span>
+                    <div class="grid grid-cols-2 gap-3 border-t border-white/10 pt-2.5">
+                        <div>
+                            <p class="text-[9px] uppercase font-bold opacity-60">Duración</p>
+                            <p class="text-xs font-medium">${nextShift.hours} Horas</p>
                         </div>
                         <div>
-                            <p class="text-3xl font-bold tracking-tighter">${nextShift.hours}h</p>
-                            <p class="text-xs opacity-80">${store.getFormattedDate(nextShift.date)} • ${escapeHTML(nextShift.location)}</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
-                        <div>
-                            <p class="text-[10px] uppercase font-bold opacity-60">Duración</p>
-                            <p class="font-medium">${nextShift.hours} Horas</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold opacity-60">Pago Estimado</p>
-                            <p class="font-medium">$${(nextShift.total || 0).toLocaleString()}</p>
+                            <p class="text-[9px] uppercase font-bold opacity-60">Pago Estimado</p>
+                            <p class="text-xs font-medium">$${(nextShift.total || 0).toLocaleString()}</p>
                         </div>
                     </div>
                 </div>
             </section>
             ` : ''}
 
-            ${renderHomeBenefits()}
+            <!-- Calendar Section -->
+            <section class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Calendario</h3>
+                        <button onclick="store.exportShiftsToICS()" class="size-7 rounded-lg bg-blue-600/15 text-blue-400 hover:bg-blue-600 hover:text-white transition-all flex items-center justify-center border border-blue-500/20 active:scale-95 shadow-sm" title="Sincronizar con Google Calendar (.ICS)">
+                            <span class="material-symbols-outlined text-sm">event_available</span>
+                        </button>
+                        <button onclick="store.shareApp()" class="size-7 rounded-lg bg-primary/15 text-primary hover:bg-primary hover:text-white transition-all flex items-center justify-center border border-primary/20 active:scale-95 shadow-sm" title="Compartir la app">
+                            <span class="material-symbols-outlined text-sm">share</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-white/5">
+                        <button id="btn-prev-month-grid" class="size-7 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-primary flex items-center justify-center shadow-sm active:scale-95 transition-all">
+                            <span class="material-symbols-outlined text-base">chevron_left</span>
+                        </button>
+                        <button onclick="store.viewDate = new Date(); store.selectedDate = store.getLocalDateString(); renderAgenda(document.getElementById('app'))" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-white shadow-sm active:scale-95 transition-all">
+                            Hoy
+                        </button>
+                        <button id="btn-next-month-grid" class="size-7 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-primary flex items-center justify-center shadow-sm active:scale-95 transition-all">
+                            <span class="material-symbols-outlined text-base">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm">
+                    <!-- Calendar Grid Header -->
+                    <div class="grid grid-cols-7 gap-1 mb-1.5">
+                         ${['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'].map(d =>
+            `<div class="text-center text-[10px] font-bold text-slate-400 uppercase">${d}</div>`
+        ).join('')}
+                    </div>
+                    <!-- Calendar Grid -->
+                    <div class="grid grid-cols-7 gap-y-1.5" id="calendar-grid">
+                        ${generateCalendarGrid(year, month, selectedDate)}
+                    </div>
+                </div>
+            </section>
 
-            <!-- Ad Banner -->
-            ${renderAdBanner()}
+            <!-- Shifts List -->
+            <section class="space-y-3">
+                <h3 class="font-bold text-lg dark:text-slate-900 dark:text-white">Turnos para el ${store.getFormattedDate(selectedDate)}</h3>
+                <div class="space-y-3">
+                    ${dayServices.length > 0 ? dayServices.map((s, i) => renderServiceCard(s, i)).join('') :
+            `<div class="flex flex-col items-center py-6 text-center animate-slide-up bg-slate-900/40 rounded-2xl p-5 border border-slate-800">
+                <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-2xl text-primary/60">event_busy</span>
+                </div>
+                <p class="text-sm font-semibold dark:text-slate-900 dark:text-white mb-1">Sin turnos agendados en esta fecha</p>
+                <p class="text-xs text-slate-400 mb-3">Podés agregar uno nuevo o restaurar tu historial anterior</p>
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button onclick="router.navigateTo('#register')" class="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+                        + Registrar Servicio
+                    </button>
+                    <button onclick="store.recoverUserServicesPrompt()" class="px-4 py-2 bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 text-xs font-bold rounded-xl shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm text-primary">sync</span> Recuperar Guardias
+                    </button>
+                </div>
+            </div>`}
+                </div>
+            </section>
 
             <!-- Rank Badge + Goal Bar -->
-            <section class="mt-4 space-y-3">
+            <section class="space-y-2.5">
                 ${(() => {
             const rank = store.getUserRank();
             const progress = store.getRankProgress();
             const goal = store.getGoalProgress();
             return `
                     <div class="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/5">
-                        <span class="text-3xl">${rank.icon}</span>
+                        <span class="text-2xl">${rank.icon}</span>
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-center">
                                 <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${rank.name}</p>
@@ -216,66 +262,13 @@ function renderAgenda(container) {
         })()}
             </section>
 
-            <!-- Calendar Section -->
-            <section class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Calendario</h3>
-                        <button onclick="store.exportShiftsToICS()" class="size-7 rounded-lg bg-blue-600/15 text-blue-400 hover:bg-blue-600 hover:text-white transition-all flex items-center justify-center border border-blue-500/20 active:scale-95 shadow-sm" title="Sincronizar con Google Calendar (.ICS)">
-                            <span class="material-symbols-outlined text-sm">event_available</span>
-                        </button>
-                        <button onclick="store.shareApp()" class="size-7 rounded-lg bg-primary/15 text-primary hover:bg-primary hover:text-white transition-all flex items-center justify-center border border-primary/20 active:scale-95 shadow-sm" title="Compartir la app">
-                            <span class="material-symbols-outlined text-sm">share</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-white/5">
-                        <button id="btn-prev-month-grid" class="size-7 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-primary flex items-center justify-center shadow-sm active:scale-95 transition-all">
-                            <span class="material-symbols-outlined text-base">chevron_left</span>
-                        </button>
-                        <button onclick="store.viewDate = new Date(); store.selectedDate = store.getLocalDateString(); renderAgenda(document.getElementById('app'))" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-white shadow-sm active:scale-95 transition-all">
-                            Hoy
-                        </button>
-                        <button id="btn-next-month-grid" class="size-7 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-primary flex items-center justify-center shadow-sm active:scale-95 transition-all">
-                            <span class="material-symbols-outlined text-base">chevron_right</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm">
-                    <!-- Calendar Grid Header -->
-                    <div class="grid grid-cols-7 gap-1 mb-2">
-                         ${['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'].map(d =>
-            `<div class="text-center text-[10px] font-bold text-slate-400 uppercase">${d}</div>`
-        ).join('')}
-                    </div>
-                    <!-- Calendar Grid -->
-                    <div class="grid grid-cols-7 gap-y-2" id="calendar-grid">
-                        ${generateCalendarGrid(year, month, selectedDate)}
-                    </div>
-                </div>
-            </section>
+            <!-- 🔔 Alertas Operativas Opt-In Card (Compacta) -->
+            ${window.RetentionNotifications ? window.RetentionNotifications.renderOptInCard() : ''}
 
-            <!-- Shifts List -->
-            <section class="space-y-4">
-                <h3 class="font-bold text-lg dark:text-slate-900 dark:text-white">Turnos para el ${store.getFormattedDate(selectedDate)}</h3>
-                <div class="space-y-3">
-                    ${dayServices.length > 0 ? dayServices.map((s, i) => renderServiceCard(s, i)).join('') :
-            `<div class="flex flex-col items-center py-8 text-center animate-slide-up bg-slate-900/40 rounded-2xl p-6 border border-slate-800">
-                <div class="size-14 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-                    <span class="material-symbols-outlined text-3xl text-primary/60">event_busy</span>
-                </div>
-                <p class="text-sm font-semibold dark:text-slate-900 dark:text-white mb-1">Sin turnos agendados en esta fecha</p>
-                <p class="text-xs text-slate-400 mb-4">Podés agregar uno nuevo o restaurar tu historial anterior</p>
-                <div class="flex flex-wrap gap-2 justify-center">
-                    <button onclick="router.navigateTo('#register')" class="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform">
-                        + Registrar Servicio
-                    </button>
-                    <button onclick="store.recoverUserServicesPrompt()" class="px-4 py-2 bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 text-xs font-bold rounded-xl shadow-sm active:scale-95 transition-transform flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm text-primary">sync</span> Recuperar Guardias
-                    </button>
-                </div>
-            </div>`}
-                </div>
-            </section>
+            ${renderHomeBenefits()}
+
+            <!-- Ad Banner -->
+            ${renderAdBanner()}
         </main>
         
         <!-- Floating Action Button for Registration -->

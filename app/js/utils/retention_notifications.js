@@ -368,31 +368,24 @@ window.RetentionNotifications = {
         }
 
         return `
-            <div id="retention-optin-card" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-primary/20 to-slate-900 border border-primary/30 p-4 shadow-xl mb-4 animate-fade-in">
-                <div class="flex items-start gap-3">
-                    <div class="size-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                        <span class="material-symbols-outlined text-primary text-2xl animate-bounce">notifications_active</span>
+            <div id="retention-optin-card" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-primary/15 to-slate-900 border border-primary/30 px-3 py-2 shadow-md animate-fade-in">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="size-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-primary text-lg">notifications_active</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate leading-tight">Alertas de guardia y aumentos</p>
+                            <p class="text-[10px] text-slate-300 truncate leading-tight">Aviso 60 min antes y nuevas tarifas</p>
+                        </div>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[9px] font-black uppercase tracking-widest text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">Alertas Operativas</span>
-                            <button onclick="window.RetentionNotifications.dismissOptIn()" class="text-slate-400 hover:text-white p-1 rounded-full transition-colors" title="Posponer">
-                                <span class="material-symbols-outlined text-sm">close</span>
-                            </button>
-                        </div>
-                        <h4 class="text-sm font-bold text-white mt-1 leading-snug">No te pierdas ninguna guardia ni aumento</h4>
-                        <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                            Activá las alarmas de guardia para recibir avisos 60 min antes de tu adicional y alertas cuando se actualicen las tarifas de haberes.
-                        </p>
-                        <div class="flex items-center gap-2 mt-3">
-                            <button onclick="window.RetentionNotifications.requestOptIn()" class="px-4 py-2 bg-primary hover:bg-blue-600 text-white text-xs font-bold rounded-xl shadow-lg shadow-primary/25 flex items-center gap-1.5 active:scale-95 transition-all">
-                                <span class="material-symbols-outlined text-sm">notifications</span>
-                                Activar Alertas de Guardia
-                            </button>
-                            <button onclick="window.RetentionNotifications.dismissOptIn()" class="px-3 py-2 text-slate-400 hover:text-white text-xs font-semibold rounded-xl hover:bg-white/5 transition-colors">
-                                Más tarde
-                            </button>
-                        </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="window.RetentionNotifications.requestOptIn()" class="px-2.5 py-1.5 bg-primary hover:bg-blue-600 text-white text-[10px] font-bold rounded-xl shadow active:scale-95 transition-all whitespace-nowrap">
+                            Activar
+                        </button>
+                        <button onclick="window.RetentionNotifications.dismissOptIn()" class="size-7 text-slate-400 hover:text-white flex items-center justify-center rounded-lg transition-colors" title="Posponer">
+                            <span class="material-symbols-outlined text-sm">close</span>
+                        </button>
                     </div>
                 </div>
             </div>

@@ -97,9 +97,9 @@ function renderControlPanel(container) {
                         <span class="material-symbols-outlined text-xl">admin_panel_settings</span>
                     </button>
                 ` : ''}
-                <button onclick="window.showDonationModal()" class="size-10 flex items-center justify-center rounded-full bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-400 transition-all border border-amber-500/30 active:scale-95 shadow-sm" title="Apoyar el proyecto ☕">
-                    <span class="material-symbols-outlined text-xl">volunteer_activism</span>
-                </button>
+                <button onclick="window.showDonationModal()" class="size-10 flex items-center justify-center rounded-full bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-400 transition-all border border-amber-500/30 active:scale-95 shadow-sm" title="Apoyar el proyecto ☕">
+                    <span class="material-symbols-outlined text-xl">volunteer_activism</span>
+                </button>
                 <button onclick="router.navigateTo('#stats')" class="size-10 flex items-center justify-center rounded-full bg-slate-200 dark:bg-white/10 transition-colors text-slate-600 dark:text-slate-900 dark:text-white">
                     <span class="material-symbols-outlined text-xl">visibility</span>
                 </button>
@@ -126,18 +126,17 @@ function renderControlPanel(container) {
                     <span class="text-[9px] font-black text-cyan-200 uppercase tracking-tighter">IAPOS</span>
                 </button>
             </div>
-            <!-- 🎓 Campus Ascenso Policial Banner (NUEVO) -->
-            <div onclick="router.navigateTo('#academia')" class="cursor-pointer bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 p-4 rounded-3xl text-white shadow-xl flex items-center justify-between relative overflow-hidden group active:scale-[0.98] transition-all">
-                <div class="absolute -right-6 -bottom-6 size-28 bg-white/10 blur-2xl rounded-full"></div>
-                <div class="relative z-10 space-y-1">
-                    <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest bg-white/20 text-white flex items-center gap-1 w-fit">
-                        <span class="material-symbols-outlined text-xs">workspace_premium</span> NUEVO MÓDULO ISEP 2026
-                    </span>
-                    <h2 class="text-base font-black leading-tight text-white">Simulador Examen ISEP 2026</h2>
-                    <p class="text-[10px] text-white/90 font-medium">Tests de 25 y 50 preguntas con fuentes del manual y descarga de PDFs oficiales</p>
+            <!-- 🎓 Campus Ascenso Policial Banner (Compacto) -->
+            <div onclick="router.navigateTo('#academia')" class="cursor-pointer bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 px-3 py-2.5 rounded-2xl text-white shadow-lg flex items-center justify-between relative overflow-hidden group active:scale-[0.99] transition-all">
+                <div class="relative z-10 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-white/20 text-white w-fit">ISEP 2026</span>
+                        <h2 class="text-xs font-black leading-tight text-white truncate">Simulador Examen ISEP 2026</h2>
+                    </div>
+                    <p class="text-[10px] text-white/90 font-medium truncate mt-0.5">Tests oficiales con fuentes del manual y PDFs</p>
                 </div>
-                <div class="size-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 text-white relative z-10 group-hover:scale-110 transition-transform">
-                    <span class="material-symbols-outlined text-2xl">school</span>
+                <div class="size-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 text-white relative z-10 group-hover:scale-105 transition-transform ml-2">
+                    <span class="material-symbols-outlined text-lg">school</span>
                 </div>
             </div>
 
@@ -162,21 +161,21 @@ function renderControlPanel(container) {
 
             ${renderHomeBenefits()}
 
-                        <!-- Red de Comercios Amigos & Descuentos TAP -->
-            <div onclick="router.navigateTo('#info')" class="cursor-pointer glass-card p-4 rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-slate-900/60 hover:border-emerald-500/50 transition-all flex items-center justify-between group active:scale-[0.98]">
-                <div class="flex items-center gap-3">
-                    <div class="size-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-2xl">storefront</span>
+            <!-- Red de Comercios Amigos & Descuentos TAP (Compacto) -->
+            <div onclick="router.navigateTo('#info')" class="cursor-pointer glass-card px-3 py-2 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-slate-900/60 hover:border-emerald-500/50 transition-all flex items-center justify-between group active:scale-[0.99]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="size-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow shrink-0">
+                        <span class="material-symbols-outlined text-lg">storefront</span>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[9px] font-black text-emerald-400 uppercase tracking-wider">Red de Comercios Amigos</span>
-                            <span class="px-1.5 py-0.2 rounded bg-emerald-400/20 text-emerald-300 text-[8px] font-black">BENEFICIOS ⭐</span>
+                            <span class="text-[9px] font-black text-emerald-400 uppercase tracking-wider">Comercios Amigos</span>
+                            <span class="px-1.5 py-0.2 rounded bg-emerald-400/20 text-emerald-300 text-[8px] font-black">TAP $175k</span>
                         </div>
-                        <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Descuentos en viandas, armerías, súper y TAP ($175k)</p>
+                        <p class="text-[11px] font-bold text-slate-900 dark:text-white leading-tight truncate">Descuentos en viandas, armerías y súper</p>
                     </div>
                 </div>
-                <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-400 transition-colors">chevron_right</span>
+                <span class="material-symbols-outlined text-slate-400 text-base group-hover:text-emerald-400 transition-colors shrink-0">chevron_right</span>
             </div>
 
             <!-- Main Earnings Card with Interactive Goal Ring -->
@@ -318,22 +317,22 @@ function renderHomeBenefits() {
     const offer = dayMap[capitalizedToday] || 'Descuentos en Comercios Amigos';
 
     return `
-        <div onclick="router.navigateTo('#info')" class="mx-1 p-4 rounded-3xl bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white shadow-xl shadow-primary/25 flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer overflow-hidden relative border border-white/10">
+        <div onclick="router.navigateTo('#info')" class="px-3 py-2 rounded-2xl bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white shadow-md shadow-primary/20 flex items-center justify-between group active:scale-[0.99] transition-all cursor-pointer overflow-hidden relative border border-white/10">
             <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex items-center gap-3.5 relative z-10">
-                <div class="size-11 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md shadow-inner shrink-0">
-                    <span class="material-symbols-outlined text-2xl">local_fire_department</span>
+            <div class="flex items-center gap-2.5 relative z-10 min-w-0">
+                <div class="size-8 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-md shadow-inner shrink-0">
+                    <span class="material-symbols-outlined text-lg">local_fire_department</span>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-200">Hoy ${capitalizedToday}</p>
+                        <p class="text-[9px] font-black uppercase tracking-wider text-blue-200">Hoy ${capitalizedToday}</p>
                         <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[8px] font-black uppercase">Comercios TAP</span>
                     </div>
-                    <p class="text-[14px] font-black tracking-tight truncate">${offer}</p>
+                    <p class="text-xs font-black tracking-tight truncate">${offer}</p>
                 </div>
             </div>
-            <div class="size-8 rounded-full bg-white/15 flex items-center justify-center relative z-10 shrink-0">
-                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            <div class="size-7 rounded-full bg-white/15 flex items-center justify-center relative z-10 shrink-0">
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
             </div>
         </div>
     `;

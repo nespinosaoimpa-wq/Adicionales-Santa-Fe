@@ -553,30 +553,27 @@
                 <!-- MAIN WRAPPER -->
                 <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-5">
                     
-                    <!-- BANNER INFORMATIVO / CONVERSIÓN -->
+                    <!-- BANNER INFORMATIVO / CONVERSIÓN (Compacto) -->
                     ${!hasAccess ? `
-                        <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-950/60 via-slate-900 to-blue-950/60 border border-purple-500/30 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div class="flex items-center gap-3.5">
-                                <div class="size-11 rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/30">
-                                    <span class="material-symbols-outlined text-2xl">school</span>
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-950/60 via-slate-900 to-blue-950/60 border border-purple-500/30 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="size-9 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center shrink-0 shadow">
+                                    <span class="material-symbols-outlined text-lg">school</span>
                                 </div>
-                                <div class="space-y-0.5">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[9px] font-black uppercase tracking-widest bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">CATÁLOGO ABIERTO</span>
-                                        <span class="text-[9px] font-black uppercase tracking-widest bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">🔥 $10.000 SUSCRIPCIÓN ÚNICA</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[8px] font-black uppercase tracking-widest bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-full border border-purple-500/30">CATÁLOGO ABIERTO</span>
+                                        <span class="text-[8px] font-black uppercase tracking-widest bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-full border border-amber-500/30">$10.000 ÚNICO</span>
                                     </div>
-                                    <h2 class="text-sm sm:text-base font-black text-white">
-                                        Explorá todas las capacitaciones oficiales gratis
-                                    </h2>
-                                    <p class="text-xs text-slate-300 leading-relaxed">
-                                        Consultá libremente toda la oferta. Para acceder a los <strong>enlaces directos de preinscripción</strong> de cada curso y sumar puntos al legajo policial, habilitá el repositorio con suscripción única.
+                                    <p class="text-xs font-bold text-white mt-0.5 truncate">
+                                        Explorá la oferta gratis · Habilitá los links directos de preinscripción
                                     </p>
                                 </div>
                             </div>
                             
-                            <button onclick="window._openCursosPaywallModal()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:brightness-110 active:scale-95 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-purple-600/30 shrink-0 transition-all">
-                                <span class="material-symbols-outlined text-sm">key</span>
-                                <span>Ver Beneficios y Desbloquear ($10.000)</span>
+                            <button onclick="window._openCursosPaywallModal()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:brightness-110 active:scale-95 text-white font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shrink-0 transition-all">
+                                <span class="material-symbols-outlined text-xs">key</span>
+                                <span>Desbloquear ($10.000)</span>
                             </button>
                         </div>
                     ` : `

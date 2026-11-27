@@ -47,11 +47,11 @@ function renderAdBanner() {
         const ad = store.ads[randomIndex]; 
         console.log("📢 Rendering custom ad (randomized):", ad);
         return `
-            <div class="w-full my-4 flex justify-center group overflow-hidden animate-fade-in">
-                <a href="${ad.linkUrl || '#'}" ${ad.linkUrl ? 'target="_blank"' : ''} class="block w-full max-w-3xl overflow-hidden rounded-2xl shadow-lg border border-white/10 opacity-90 hover:opacity-100 transition-opacity relative">
+            <div class="w-full my-2 flex justify-center group overflow-hidden animate-fade-in">
+                <a href="${ad.linkUrl || '#'}" ${ad.linkUrl ? 'target="_blank"' : ''} class="block w-full max-w-3xl overflow-hidden rounded-xl shadow-md border border-white/10 opacity-90 hover:opacity-100 transition-opacity relative">
                     <img src="${ad.imageUrl}" 
                          onerror="this.parentElement.style.display='none'; console.warn('Ad image failed to load:', this.src)"
-                         class="w-full object-cover max-h-[140px]" alt="Patrocinado">
+                         class="w-full object-cover max-h-[76px]" alt="Patrocinado">
                     <div class="absolute top-1 right-2 px-1.5 rounded-sm bg-black/40 backdrop-blur-md text-[8px] text-white uppercase font-bold">Patrocinado</div>
                 </a>
             </div>
@@ -60,15 +60,15 @@ function renderAdBanner() {
 
     console.log("📢 No custom ads found, falling back to AdSense");
 
-    // 2. Google AdSense Fallback - Self-collapsing container
+    // 2. Google AdSense Fallback - Compact banner & self-collapsing container
     return `
-        <div class="w-full flex flex-col items-center justify-center ad-container overflow-hidden">
+        <div class="w-full flex flex-col items-center justify-center ad-container overflow-hidden max-h-[82px]">
             <ins class="adsbygoogle"
-                 style="display:block;width:100%;max-width:728px;"
+                 style="display:block;width:100%;max-width:728px;max-height:80px;overflow:hidden;"
                  data-ad-client="ca-pub-4261554477116731"
                  data-ad-slot="2506973015"
                  data-ad-format="horizontal"
-                 data-full-width-responsive="true"></ins>
+                 data-full-width-responsive="false"></ins>
         </div>
     `;
 }
@@ -82,9 +82,9 @@ function renderAdBannerSmall() {
         const randomIndex = Math.floor(Math.random() * store.ads.length);
         const ad = store.ads[randomIndex];
         return `
-            <div class="w-full my-3 flex justify-center relative group" style="min-height:50px;">
-                <a href="${ad.linkUrl || '#'}" ${ad.linkUrl ? 'target="_blank"' : ''} class="block w-full max-w-md overflow-hidden rounded-xl shadow-md border border-white/10 opacity-90 hover:opacity-100 transition-opacity">
-                    <img src="${ad.imageUrl}" class="w-full object-cover max-h-[80px]" alt="Patrocinado">
+            <div class="w-full my-1.5 flex justify-center relative group" style="min-height:40px;">
+                <a href="${ad.linkUrl || '#'}" ${ad.linkUrl ? 'target="_blank"' : ''} class="block w-full max-w-md overflow-hidden rounded-xl shadow-sm border border-white/10 opacity-90 hover:opacity-100 transition-opacity">
+                    <img src="${ad.imageUrl}" class="w-full object-cover max-h-[56px]" alt="Patrocinado">
                     <div class="absolute top-1 right-2 px-1.5 rounded-sm bg-black/40 backdrop-blur-md text-[8px] text-white uppercase font-bold">Patrocinado</div>
                 </a>
             </div>
@@ -93,13 +93,12 @@ function renderAdBannerSmall() {
 
     // Google AdSense Small Banner Fallback
     return `
-        <div class="w-full my-3 flex justify-center" style="min-height:50px;">
+        <div class="w-full my-1.5 flex justify-center overflow-hidden max-h-[64px]" style="min-height:40px;">
             <ins class="adsbygoogle"
-                 style="display:block;width:100%;max-width:400px;height:100px;"
+                 style="display:block;width:100%;max-width:400px;height:60px;max-height:60px;overflow:hidden;"
                  data-ad-client="ca-pub-4261554477116731"
                  data-ad-slot="2506973015"
-                 data-ad-format="fluid"
-                 data-ad-layout-key="-fb+5w+4e-db+86"></ins>
+                 data-ad-format="horizontal"></ins>
         </div>
     `;
 }
@@ -548,22 +547,22 @@ function renderHomeBenefits() {
     const offer = dayMap[capitalizedToday] || 'Descuentos en Comercios Amigos';
 
     return `
-        <div onclick="router.navigateTo('#info')" class="mx-1 p-4 rounded-3xl bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white shadow-xl shadow-primary/25 flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer overflow-hidden relative border border-white/10">
+        <div onclick="router.navigateTo('#info')" class="px-3 py-2 rounded-2xl bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white shadow-md shadow-primary/20 flex items-center justify-between group active:scale-[0.99] transition-all cursor-pointer overflow-hidden relative border border-white/10">
             <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex items-center gap-3.5 relative z-10">
-                <div class="size-11 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md shadow-inner shrink-0">
-                    <span class="material-symbols-outlined text-2xl">local_fire_department</span>
+            <div class="flex items-center gap-2.5 relative z-10 min-w-0">
+                <div class="size-8 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-md shadow-inner shrink-0">
+                    <span class="material-symbols-outlined text-lg">local_fire_department</span>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-200">Hoy ${capitalizedToday}</p>
+                        <p class="text-[9px] font-black uppercase tracking-wider text-blue-200">Hoy ${capitalizedToday}</p>
                         <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[8px] font-black uppercase">Comercios TAP</span>
                     </div>
-                    <p class="text-[14px] font-black tracking-tight truncate">${offer}</p>
+                    <p class="text-xs font-black tracking-tight truncate">${offer}</p>
                 </div>
             </div>
-            <div class="size-8 rounded-full bg-white/15 flex items-center justify-center relative z-10 shrink-0">
-                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            <div class="size-7 rounded-full bg-white/15 flex items-center justify-center relative z-10 shrink-0">
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
             </div>
         </div>
     `;
