@@ -40,6 +40,14 @@ function renderLogo(size = 'medium') {
 }
 window.renderLogo = renderLogo;
 
+function _isAdSenseEligibleRoute() {
+    if (typeof window === 'undefined' || typeof store === 'undefined') return false;
+    const hash = (window.location.hash || '#login').split('?')[0].toLowerCase();
+    const blocked = ['#loading', '#login', '#signup', '#profile', '#register', '#admin', '#admin/auditoria', '#admin/metricas', '#diagnostics'];
+    if (blocked.includes(hash) || hash.startsWith('#legal/')) return false;
+    return Boolean((store.isAuthenticated && store.isAuthenticated()) || hash === '#cursos');
+}
+
 function renderAdBanner() {
     // 1. Native Custom Ad Check
     if (store.ads && store.ads.length > 0) {
@@ -58,17 +66,14 @@ function renderAdBanner() {
         `;
     }
 
-    console.log("📢 No custom ads found, falling back to AdSense");
+    if (!_isAdSenseEligibleRoute()) return '';
 
-    // 2. Google AdSense Fallback - Compact banner & self-collapsing container
+    // 2. Google AdSense Official Exact-Size Responsive Modification (sin recorte ni overflow hidden)
     return `
-        <div class="w-full flex flex-col items-center justify-center ad-container overflow-hidden max-h-[82px]">
-            <ins class="adsbygoogle"
-                 style="display:block;width:100%;max-width:728px;max-height:80px;overflow:hidden;"
+        <div class="w-full flex flex-col items-center justify-center ad-container">
+            <ins class="adsbygoogle asf-ad-unit"
                  data-ad-client="ca-pub-4261554477116731"
-                 data-ad-slot="2506973015"
-                 data-ad-format="horizontal"
-                 data-full-width-responsive="false"></ins>
+                 data-ad-slot="2506973015"></ins>
         </div>
     `;
 }
@@ -91,14 +96,14 @@ function renderAdBannerSmall() {
         `;
     }
 
-    // Google AdSense Small Banner Fallback
+    if (!_isAdSenseEligibleRoute()) return '';
+
+    // Google AdSense Official Exact-Size Compact Banner (320x50)
     return `
-        <div class="w-full my-1.5 flex justify-center overflow-hidden max-h-[64px]" style="min-height:40px;">
-            <ins class="adsbygoogle"
-                 style="display:block;width:100%;max-width:400px;height:60px;max-height:60px;overflow:hidden;"
+        <div class="w-full flex flex-col items-center justify-center ad-container">
+            <ins class="adsbygoogle asf-ad-unit-small"
                  data-ad-client="ca-pub-4261554477116731"
-                 data-ad-slot="2506973015"
-                 data-ad-format="horizontal"></ins>
+                 data-ad-slot="2506973015"></ins>
         </div>
     `;
 }
@@ -368,22 +373,20 @@ window.showIOSInstallModal = function() {
 
 function initAds() {
     try {
+        if (!_isAdSenseEligibleRoute()) return;
         const ads = document.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status="done"])');
         if (ads.length === 0) return;
-        
-        console.log(`📊 AdSense: Preparing to init ${ads.length} units...`);
-        
-        // Give the DOM a moment to settle (helpful in SPAs)
+
         setTimeout(() => {
-            ads.forEach(() => {
+            ads.forEach((el) => {
                 try {
-                    (adsbygoogle = window.adsbygoogle || []).push({});
+                    if (el.offsetParent === null || el.clientWidth === 0) return;
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
                 } catch (err) {
-                    console.warn("Individual ad push error:", err);
+                    console.warn("Individual ad push notice:", err);
                 }
             });
-            console.log(`✅ AdSense: Push completed for ${ads.length} units.`);
-        }, 150);
+        }, 180);
     } catch (e) {
         console.error("AdSense init error:", e);
     }

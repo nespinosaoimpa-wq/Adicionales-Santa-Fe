@@ -30,8 +30,8 @@ function renderHistory(container) {
         </header>
 
         <main class="space-y-4 pb-32">
-            <!-- Ad Banner Top -->
-            ${renderAdBanner()}
+            <!-- Ad Banner Top (solo cuando hay registros para cumplir con políticas de contenido) -->
+            ${sortedServices.length > 0 ? renderAdBanner() : ''}
 
             <div id="history-list-container" class="px-4 space-y-3">
                 ${sortedServices.length === 0 ? '<p class="text-center text-slate-500 py-10">No hay servicios registrados.</p>' : ''}

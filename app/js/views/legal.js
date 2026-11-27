@@ -39,14 +39,22 @@ function renderPrivacyPolicy(container) {
                 </section>
 
                 <section>
-                    <h3 class="text-primary font-bold">4. Seguridad</h3>
+                    <h3 class="text-primary font-bold">4. Seguridad y Ley 25.326</h3>
                     <p class="text-slate-400 text-sm leading-relaxed">
-                        Implementamos una variedad de medidas de seguridad para mantener la seguridad de su información personal cuando ingresa, envía o accede a su información personal.
+                        Implementamos cifrado SSL/TLS y medidas de seguridad técnica para proteger sus datos personales conforme a la Ley Nº 25.326 de Protección de Datos Personales (Argentina).
+                    </p>
+                </section>
+
+                <section>
+                    <h3 class="text-primary font-bold">5. Contacto y Política Completa</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Responsable: Nicolás Espinosa · SmartFlow Digital · <a href="mailto:siges.info@gmail.com" class="text-primary hover:underline">siges.info@gmail.com</a> · Tel: +54 342 5162372.
+                        Podés consultar también la <a href="../privacy.html" class="text-primary hover:underline">Política de Privacidad completa</a>.
                     </p>
                 </section>
                 
                 <footer class="pt-10 text-center opacity-50 text-[10px]">
-                    Última actualización: Marzo 2026
+                    Última actualización: Noviembre 2026
                 </footer>
             </div>
         </div>

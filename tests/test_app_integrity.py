@@ -98,6 +98,44 @@ class TestAppIntegrity(unittest.TestCase):
             sw_path = os.path.join(APP_DIR, sw_name)
             self.assertTrue(os.path.exists(sw_path), f"Service worker referenced in index.html missing: {sw_name}")
 
+    def test_no_rank_insignias_rendered(self):
+        """Verify bronze/silver/gold rank badges were removed from agenda and share card."""
+        agenda_path = os.path.join(APP_DIR, "js", "views", "agenda.js")
+        with open(agenda_path, "r", encoding="utf-8") as f:
+            agenda_code = f.read()
+        self.assertNotIn("getUserRank", agenda_code, "agenda.js must not render user rank insignia")
+        self.assertNotIn("Oficial de Bronce", agenda_code)
+
+        store_path = os.path.join(APP_DIR, "js", "store.js")
+        with open(store_path, "r", encoding="utf-8") as f:
+            store_code = f.read()
+        share_section = store_code.split("async generateShareCard()")[1].split("isAdmin()")[0]
+        self.assertNotIn("this.getUserRank()", share_section, "generateShareCard must not embed rank badges")
+
+    def test_adsense_compliance_readiness(self):
+        """Verify ads.txt, robots.txt, non-clipping ad CSS, and SPA route gating for AdSense."""
+        for ads_path in [os.path.join(WORKSPACE_ROOT, "ads.txt"), os.path.join(APP_DIR, "ads.txt")]:
+            self.assertTrue(os.path.exists(ads_path), f"Missing ads.txt at {ads_path}")
+            with open(ads_path, "r", encoding="utf-8") as f:
+                self.assertIn("pub-4261554477116731", f.read())
+
+        with open(os.path.join(WORKSPACE_ROOT, "robots.txt"), "r", encoding="utf-8") as f:
+            robots = f.read()
+        self.assertIn("Mediapartners-Google", robots)
+
+        with open(os.path.join(APP_DIR, "styles.css"), "r", encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn(".asf-ad-unit", css)
+        self.assertNotIn("ins.adsbygoogle:empty", css, "Do not collapse empty ins before AdSense measures width")
+
+        with open(os.path.join(APP_DIR, "index.html"), "r", encoding="utf-8") as f:
+            app_html = f.read()
+        self.assertIn("pauseAdRequests = 1", app_html, "Pause Auto Ads until authorized content route loads")
+
+        with open(os.path.join(APP_DIR, "js", "router.js"), "r", encoding="utf-8") as f:
+            router_code = f.read()
+        self.assertIn("pauseAdRequests", router_code)
+
 if __name__ == "__main__":
     unittest.main()
 

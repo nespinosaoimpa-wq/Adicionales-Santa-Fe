@@ -1352,7 +1352,6 @@ window.store = {
 
     // --- SHARE CARD ---
     async generateShareCard() {
-        const rank = this.getUserRank();
         const now = new Date();
         const monthName = now.toLocaleString('es-AR', { month: 'long' });
         const userName = this.user?.name || 'Agente';
@@ -1363,6 +1362,7 @@ window.store = {
             return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
         });
         const totalSvcs = monthServices.length;
+        const monthHours = monthServices.reduce((sum, s) => sum + (parseFloat(s.hours) || 0), 0);
 
         const canvas = document.createElement('canvas');
         canvas.width = 600;
@@ -1398,12 +1398,10 @@ window.store = {
         ctx.font = 'bold 28px Inter, sans-serif';
         ctx.fillText(userName.toUpperCase(), 40, 130);
 
-        // Rank badge
-        ctx.font = '42px sans-serif';
-        ctx.fillText(rank.icon, 40, 200);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 22px Inter, sans-serif';
-        ctx.fillText(rank.name, 95, 195);
+        // Subtitle (sin insignias ni rangos)
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('CONTROL MENSUAL DE SERVICIOS ADICIONALES', 40, 185);
 
         // Stats
         ctx.fillStyle = '#94a3b8';
@@ -1413,7 +1411,7 @@ window.store = {
 
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 36px Inter, sans-serif';
-        ctx.fillText(`${rank.monthHours.toFixed(1)}h`, 40, 300);
+        ctx.fillText(`${monthHours.toFixed(1)}h`, 40, 300);
         ctx.fillText(`${totalSvcs}`, 320, 300);
 
         // Footer
@@ -1430,7 +1428,7 @@ window.store = {
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     title: 'Mi Resumen - Adicionales Santa Fe',
-                    text: `Soy ${rank.name} ${rank.icon} este mes con ${rank.monthHours.toFixed(1)} horas trabajadas.`,
+                    text: `Resumen de ${monthName} en Adicionales Santa Fe: ${monthHours.toFixed(1)} horas en ${totalSvcs} servicio(s).`,
                     files: [file]
                 });
                 showToast('✅ ¡Tarjeta compartida!');

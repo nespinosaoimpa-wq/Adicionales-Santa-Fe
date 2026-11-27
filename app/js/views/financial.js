@@ -271,8 +271,8 @@ function renderFinancial(container) {
                     Descargar CSV
                 </button>
              </div>
-             <!-- Ad Banner -->
-             ${renderAdBanner()}
+             <!-- Ad Banner (solo con datos registrados) -->
+             ${(store.services.length > 0 || store.expenses.length > 0 || (store.ads && store.ads.length > 0)) ? renderAdBanner() : ''}
 
         </main>
         ${renderBottomNav('financial')}

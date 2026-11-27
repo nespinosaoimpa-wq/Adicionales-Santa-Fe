@@ -386,14 +386,10 @@ function renderProfile(container) {
                 </button>
                 <p onclick="window.handleSecretAdminTap()" class="text-center text-[10px] text-slate-700 dark:text-slate-600 font-mono cursor-pointer select-none py-2 hover:text-slate-400 transition-colors" title="Toque 5 veces para acceso administrativo">v535.10.93 • Adicionales Santa Fe</p>
             </div>
-            
-            <!-- Ad Banner -->
-            ${renderAdBannerSmall()}
         </main>
     `;
 
     container.innerHTML = html;
-    initAds();
 }
 
 // Add custom sector handler

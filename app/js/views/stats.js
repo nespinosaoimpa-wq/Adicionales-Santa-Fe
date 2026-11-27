@@ -211,8 +211,8 @@ function renderStats(container) {
                     </div>
                 </section>
             </main>
-            <!-- Ad Banner -->
-            ${renderAdBanner()}
+            <!-- Ad Banner (solo cuando hay registros cargados) -->
+            ${services.length > 0 ? renderAdBanner() : ''}
 
             ${renderBottomNav('stats')}
         </div>

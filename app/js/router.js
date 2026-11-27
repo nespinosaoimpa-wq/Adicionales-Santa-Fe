@@ -70,6 +70,18 @@ window.router = {
             window.TelemetryService.trackPageView(route);
         }
 
+        // Control de AdSense SPA: nunca servir publicidad en pantallas de login, carga, perfil, registro, admin o legales
+        const baseRoute = (route || '').split('?')[0].toLowerCase();
+        const restrictedAdRoutes = ['#loading', '#login', '#signup', '#profile', '#register', '#admin', '#admin/auditoria', '#admin/metricas', '#diagnostics'];
+        const isAdAllowed = !restrictedAdRoutes.includes(baseRoute) && !baseRoute.startsWith('#legal/') && (store.isAuthenticated() || baseRoute === '#cursos');
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adsbygoogle.pauseAdRequests = isAdAllowed ? 0 : 1;
+        if (!isAdAllowed && typeof document !== 'undefined') {
+            document.querySelectorAll('.google-auto-placed, ins.adsbygoogle[data-anchor-shown], iframe[id^="aswift_"]').forEach(el => {
+                try { el.closest('.google-auto-placed')?.remove() || el.remove(); } catch(e) {}
+            });
+        }
+
         try {
             app.innerHTML = ''; // Clear current view
 

@@ -541,16 +541,39 @@ html {
     line-height: 1rem;
 }
 
-/* AdSense Fixes */
+/* AdSense Fixes (Google-approved exact responsive container, never hide empty before push) */
 .ad-container {
     transition: all 0.3s ease;
-    max-height: 84px;
-    margin: 0.25rem auto;
+    margin: 0.5rem auto;
+    text-align: center;
+}
+
+.asf-ad-unit {
+    display: inline-block;
+    width: 320px;
+    height: 50px;
+}
+@media (min-width: 500px) {
+    .asf-ad-unit {
+        width: 468px;
+        height: 60px;
+    }
+}
+@media (min-width: 760px) {
+    .asf-ad-unit {
+        width: 728px;
+        height: 90px;
+    }
+}
+
+.asf-ad-unit-small {
+    display: inline-block;
+    width: 320px;
+    height: 50px;
 }
 
 ins.adsbygoogle[data-ad-status="unfilled"],
-.ad-container:has(ins[data-ad-status="unfilled"]),
-ins.adsbygoogle:empty {
+.ad-container:has(ins[data-ad-status="unfilled"]) {
     display: none !important;
     height: 0 !important;
     margin: 0 !important;
