@@ -29,3 +29,8 @@ Manual Subcomisario - Escalafón General.pdf
 
 __pycache__/
 *.pyc
+
+# Local scratch & personal docs (not part of deployment)
+scratch/
+archivo_personal/
+temp_deploy_ghpages_full/
