@@ -940,15 +940,29 @@ window.store = {
             jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
         };
 
-        // Generar
-        html2pdf().set(opt).from(tempContainer).save().then(() => {
-            document.body.removeChild(tempContainer);
-            showToast("✅ PDF Exportado con Éxito");
-        }).catch(err => {
-            console.error("PDF Generate error:", err);
-            document.body.removeChild(tempContainer);
-            showToast("❌ Hubo un error al generar el PDF");
-        });
+        // Generar (carga html2pdf bajo demanda si aún no fue cargado)
+        const runPdfExport = () => {
+            html2pdf().set(opt).from(tempContainer).save().then(() => {
+                document.body.removeChild(tempContainer);
+                showToast("✅ PDF Exportado con Éxito");
+            }).catch(err => {
+                console.error("PDF Generate error:", err);
+                document.body.removeChild(tempContainer);
+                showToast("❌ Hubo un error al generar el PDF");
+            });
+        };
+
+        if (typeof html2pdf === 'undefined' && typeof window._loadScriptsOnce === 'function') {
+            window._loadScriptsOnce(['https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'])
+                .then(runPdfExport)
+                .catch(err => {
+                    console.error("PDF Lib load error:", err);
+                    document.body.removeChild(tempContainer);
+                    showToast("❌ No se pudo cargar el generador de PDF");
+                });
+        } else {
+            runPdfExport();
+        }
     },
 
     async addExpense(category, amount, description) {

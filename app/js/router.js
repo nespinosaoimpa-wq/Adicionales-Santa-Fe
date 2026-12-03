@@ -2,6 +2,60 @@
  * Adicionales Santa Fe - Router & Navigation
  */
 
+const _loadedLazyScripts = new Map();
+window._loadScriptsOnce = function(urls) {
+    const list = Array.isArray(urls) ? urls : [urls];
+    return list.reduce((chain, url) => {
+        return chain.then(() => {
+            if (_loadedLazyScripts.has(url)) return _loadedLazyScripts.get(url);
+            const p = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = url;
+                s.async = false;
+                s.onload = () => resolve();
+                s.onerror = () => {
+                    _loadedLazyScripts.delete(url);
+                    reject(new Error('No se pudo cargar ' + url));
+                };
+                document.head.appendChild(s);
+            });
+            _loadedLazyScripts.set(url, p);
+            return p;
+        });
+    }, Promise.resolve());
+};
+
+const LAZY_ROUTE_SCRIPTS = {
+    '#academia': [
+        'js/data/academy_data.js?v=535.10.94',
+        'js/data/quiz_bank.js?v=535.10.99',
+        'js/views/academia.js?v=535.10.99'
+    ],
+    '#admin': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.94'],
+    '#admin/metricas': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.94'],
+    '#admin/auditoria': ['js/views/auditoria.js?v=535.10.94'],
+    '#diagnostics': ['js/views/diagnostics.js?v=535.10.94'],
+    '#stats': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/stats.js?v=535.10.101'],
+    '#financial': ['https://cdn.jsdelivr.net/npm/chart.js'],
+    '#asistente/actas': [
+        'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+        'js/views/actas.js?v=535.10.94'
+    ],
+    '#asistente/intervenciones': ['js/views/intervenciones.js?v=535.10.94'],
+    '#asistente/procedimiento': [
+        'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+        'js/views/procedimiento.js?v=535.10.94'
+    ],
+    '#asistente/archivos': ['js/views/archivos.js?v=535.10.94']
+};
+
+function getLazyScriptsForRoute(baseRoute) {
+    if (LAZY_ROUTE_SCRIPTS[baseRoute]) return LAZY_ROUTE_SCRIPTS[baseRoute];
+    if (baseRoute.startsWith('#asistente/actas/')) return LAZY_ROUTE_SCRIPTS['#asistente/actas'];
+    return null;
+}
+
 window.router = {
     currentRoute: '#login',
 
@@ -53,7 +107,7 @@ window.router = {
         this.render(hash);
     },
 
-    render(route) {
+    async render(route) {
         const app = document.getElementById('main-content') || document.getElementById('app');
         const loader = document.getElementById('initial-loader');
         if (loader) {
@@ -83,6 +137,16 @@ window.router = {
         }
 
         try {
+            const lazyScripts = getLazyScriptsForRoute(baseRoute);
+            if (lazyScripts && lazyScripts.some(u => !_loadedLazyScripts.has(u))) {
+                app.innerHTML = `
+                    <div class="min-h-[60vh] flex flex-col justify-center items-center">
+                        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-3"></div>
+                        <p class="text-slate-400 text-xs font-medium">Cargando módulo...</p>
+                    </div>
+                `;
+                await window._loadScriptsOnce(lazyScripts);
+            }
             app.innerHTML = ''; // Clear current view
 
             switch (route) {
