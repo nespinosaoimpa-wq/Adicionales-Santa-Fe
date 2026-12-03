@@ -1,20 +1,36 @@
 /**
- * Supabase Configuration
- * Project: Adicionales Santa Fe
+ * Supabase Client Stub (Firestore es la única fuente de verdad en el cliente).
+ * Mantiene compatibilidad sin realizar peticiones HTTP ni cargar el SDK externo.
  */
+(function() {
+    const emptyResult = { data: null, error: null };
+    const noopPromise = Promise.resolve(emptyResult);
 
-const SUPABASE_URL = "https://xovhbuzhhktxpkdwwjad.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_CE1SkpjkAg96lRL-NPerOg_pdZdzD5-";
+    const queryStub = {
+        select() { return queryStub; },
+        insert() { return queryStub; },
+        update() { return queryStub; },
+        upsert() { return queryStub; },
+        delete() { return queryStub; },
+        eq() { return queryStub; },
+        ilike() { return queryStub; },
+        or() { return queryStub; },
+        order() { return queryStub; },
+        limit() { return queryStub; },
+        single() { return noopPromise; },
+        maybeSingle() { return noopPromise; },
+        then(onFulfilled, onRejected) { return noopPromise.then(onFulfilled, onRejected); },
+        catch(onRejected) { return noopPromise.catch(onRejected); }
+    };
 
-try {
-    if (typeof supabase !== 'undefined' && supabase && typeof supabase.createClient === 'function') {
-        window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        console.log("Supabase Client Initialized");
-    } else {
-        console.warn("Supabase SDK not available, using Firebase primary mode");
-        window.supabaseClient = null;
-    }
-} catch (e) {
-    console.warn("Supabase init error:", e);
-    window.supabaseClient = null;
-}
+    const channelStub = {
+        on() { return channelStub; },
+        subscribe() { return channelStub; }
+    };
+
+    window.supabaseClient = {
+        from() { return queryStub; },
+        channel() { return channelStub; },
+        removeChannel() {}
+    };
+})();
