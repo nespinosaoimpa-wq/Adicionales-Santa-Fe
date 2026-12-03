@@ -13,6 +13,12 @@ window.GeminiService = {
             || '';
     },
 
+    isAvailable() {
+        if (this.getApiKey()) return true;
+        const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+        return !!fbUser || !!(window.store && window.store.user);
+    },
+
     setApiKey(key) {
         if (key) {
             localStorage.setItem('gemini_api_key', key.trim());

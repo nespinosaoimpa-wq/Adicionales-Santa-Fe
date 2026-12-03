@@ -677,6 +677,14 @@ window.callGeminiAPI = async function (userPrompt, systemInstruction = "") {
         }
     }
 
+    if (window.GeminiService && window.GeminiService.isAvailable && window.GeminiService.isAvailable()) {
+        const res = await window.GeminiService.query(userPrompt, {
+            systemPrompt: systemInstruction || `Sos Centinela AI y Tutor de la Academia PRO ISEP de la Policía de la Provincia de Santa Fe (Argentina). Conocés a fondo el Manual Oficial ISEP 2026 de 344 páginas (Oficial de Policía - Escalafón General), Ley 12.521, Decreto 461/15, CPP Ley 12.734, Ley 14.283 de adicionales y reforma previsional. Respondés en español rioplatense, de forma precisa, clara, citando los artículos y leyes aplicables.`
+        });
+        if (res.success && res.text) return res.text;
+        if (!res.needApiKey) throw new Error(res.error || "Error al conectar con Gemini AI.");
+    }
+
     let apiKey = window.getGeminiAPIKey();
     if (!apiKey) {
         window.showGeminiKeyModal();
