@@ -17,8 +17,7 @@
     <title>Adicionales Santa Fe</title>
 
     <meta http-equiv="Content-Security-Policy"
-
-        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: wss:; object-src 'none';">
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: wss:; object-src 'none'; upgrade-insecure-requests;">
 
 
 
@@ -58,7 +57,6 @@
 
 
     <meta name="app-version" content="v535.10.99">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="https://adicionalessantafe.com.ar/app/">
 
@@ -294,11 +292,8 @@
 
 
 
-    <!-- Supabase JS Client v2 -->
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script src="supabase-config.js?v=535.10.94"></script>
+    <!-- Firebase primary mode (Supabase SDK eliminado del cliente) -->
+    <script src="supabase-config.js?v=535.10.99"></script>
 
 
 
@@ -790,13 +785,7 @@
 
 
 
-    <!-- External Libs -->
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- External Libs (Chart.js, jsPDF y html2pdf se cargan bajo demanda en router.js) -->
 
 
 
@@ -824,11 +813,9 @@
 
     <script src="js/data/resources.js?v=535.10.94" defer></script>
 
-    <script src="js/data/academy_data.js?v=535.10.94" defer></script>
-
     <script src="js/data/courses_data.js?v=535.10.99" defer></script>
 
-    <script src="js/data/quiz_bank.js?v=535.10.99" defer></script>
+    <!-- academy_data.js y quiz_bank.js se cargan bajo demanda al entrar a #academia -->
 
     <script src="js/views/auth.js?v=535.10.101" defer></script>
 
@@ -850,8 +837,6 @@
 
 
 
-    <script src="js/views/stats.js?v=535.10.101" defer></script>
-
     <script src="js/views/history.js?v=535.10.101" defer></script>
 
     <script src="js/views/service_details.js?v=535.10.94" defer></script>
@@ -860,29 +845,11 @@
 
 
 
-    <!-- ── Módulos Asistente Operativo Policial PRO ── -->
-
-    <script src="js/views/actas.js?v=535.10.94" defer></script>
-
-    <script src="js/views/intervenciones.js?v=535.10.94" defer></script>
-
-    <script src="js/views/procedimiento.js?v=535.10.94" defer></script>
-
-    <script src="js/views/archivos.js?v=535.10.94" defer></script>
-
-    <script src="js/views/auditoria.js?v=535.10.94" defer></script>
+    <!-- Módulos pesados (#actas, #intervenciones, #procedimiento, #archivos, #auditoria, #academia, #admin, #diagnostics) se cargan bajo demanda en router.js -->
 
     <script src="js/views/iapos.js?v=535.10.94" defer></script>
 
-    <script src="js/views/academia.js?v=535.10.99" defer></script>
-
     <script src="js/views/cursos.js?v=535.10.100" defer></script>
-
-
-
-    <script src="js/views/admin.js?v=535.10.94" defer></script>
-
-    <script src="js/views/diagnostics.js?v=535.10.94" defer></script>
 
     <script src="js/views/onboarding.js?v=535.10.94" defer></script>
 

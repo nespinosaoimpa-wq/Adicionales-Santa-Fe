@@ -21,11 +21,20 @@ service cloud.firestore {
       );
       allow create: if request.auth != null &&
         request.auth.token.email.lower() == userEmail.lower() &&
-        (!('role' in request.resource.data) || request.resource.data.role != 'admin');
+        (!('role' in request.resource.data) || request.resource.data.role != 'admin') &&
+        (!('isSuperAdmin' in request.resource.data) || request.resource.data.isSuperAdmin != true) &&
+        (!('pro_member' in request.resource.data) || request.resource.data.pro_member != true) &&
+        (!('isep_pro' in request.resource.data) || request.resource.data.isep_pro != true) &&
+        (!('is_pro' in request.resource.data) || request.resource.data.is_pro != true) &&
+        (!('pro_status' in request.resource.data) || request.resource.data.pro_status != 'approved') &&
+        (!('cursos_access' in request.resource.data) || request.resource.data.cursos_access != true) &&
+        (!('plan' in request.resource.data) || request.resource.data.plan != 'pro');
       allow update: if isAdmin() || (
         request.auth != null &&
         request.auth.token.email.lower() == userEmail.lower() &&
-        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'isSuperAdmin', 'pro_member', 'isep_pro', 'is_pro', 'pro_status', 'cursos_access', 'plan'
+        ]))
       );
       allow delete: if request.auth != null &&
         (request.auth.token.email.lower() == userEmail.lower() || isAdmin());
@@ -67,9 +76,11 @@ service cloud.firestore {
 
     // ── RESEÑAS Y FEEDBACK: solo el dueño crea, solo admins leen todas ──
     match /reviews/{reviewId} {
-      allow create: if request.auth != null;
+      allow create: if request.auth != null &&
+        ('user_email' in request.resource.data) &&
+        request.resource.data.user_email.lower() == request.auth.token.email.lower();
       allow read: if request.auth != null && (
-        resource.data.user_email == request.auth.token.email || isAdmin()
+        ('user_email' in resource.data && resource.data.user_email.lower() == request.auth.token.email.lower()) || isAdmin()
       );
       allow delete: if isAdmin();
       allow update: if false;
@@ -77,9 +88,11 @@ service cloud.firestore {
 
     // ── LOGS DE CENTINELA: solo el dueño crea, solo admins leen ──
     match /query_logs/{logId} {
-      allow create: if request.auth != null;
+      allow create: if request.auth != null &&
+        ('user_email' in request.resource.data) &&
+        request.resource.data.user_email.lower() == request.auth.token.email.lower();
       allow read: if request.auth != null && (
-        resource.data.user_email == request.auth.token.email || isAdmin()
+        ('user_email' in resource.data && resource.data.user_email.lower() == request.auth.token.email.lower()) || isAdmin()
       );
       allow delete: if isAdmin();
       allow update: if false;
@@ -90,16 +103,18 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // ── CONFIGURACIÓN GLOBAL: lectura pública, escritura solo admin ──
+    // ── CONFIGURACIÓN GLOBAL: lectura y escritura solo admin ──
     match /config/{configId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
      // ── ACADEMY PAYMENTS: cualquier usuario autenticado crea su solicitud, admin lee todas y aprueba ──
     match /academy_payments/{paymentId} {
-      allow create: if request.auth != null;
+      allow create: if request.auth != null &&
+        ('user_email' in request.resource.data) &&
+        request.resource.data.user_email.lower() == request.auth.token.email.lower() &&
+        (!('status' in request.resource.data) || request.resource.data.status == 'pending');
       allow read: if request.auth != null && (
-        resource.data.user_email == request.auth.token.email || isAdmin()
+        ('user_email' in resource.data && resource.data.user_email.lower() == request.auth.token.email.lower()) || isAdmin()
       );
       allow update, delete: if isAdmin();
     }

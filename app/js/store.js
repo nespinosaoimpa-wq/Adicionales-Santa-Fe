@@ -399,7 +399,7 @@ window.store = {
             avatar: user.photoURL || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(user.email)}`
         };
 
-        if (ADMIN_EMAILS.includes(lowerEmail) || localStorage.getItem('super_admin_mode') === 'true') {
+        if (ADMIN_EMAILS.includes(lowerEmail)) {
             baseUser.role = 'admin';
             baseUser.isSuperAdmin = true;
         }
@@ -411,7 +411,7 @@ window.store = {
                 const cached = JSON.parse(cachedStr);
                 this.user = { ...this.user, ...cached };
                 // Garantizar que ningún otro usuario tenga rol admin desde caché
-                if (!ADMIN_EMAILS.includes(lowerEmail) && localStorage.getItem('super_admin_mode') !== 'true') {
+                if (!ADMIN_EMAILS.includes(lowerEmail)) {
                     this.user.role = 'user';
                     this.user.isSuperAdmin = false;
                 }
@@ -468,52 +468,33 @@ window.store = {
 
     async loginByEmail(rawEmail) {
         if (!rawEmail || !rawEmail.trim()) {
-            showToast("⚠️ Ingrese tu Email o Legajo");
+            showToast("⚠️ Ingresá tu Email o Legajo");
             return false;
         }
         let cleanEmail = rawEmail.toLowerCase().trim();
         if (!cleanEmail.includes('@')) {
             cleanEmail = cleanEmail + '@gmail.com';
         }
-        showToast("🔍 Conectando con tu cuenta...");
 
-        // Deterministic default password for email-only login
-        const defaultPassword = 'ASF_2026_' + cleanEmail.replace(/[^a-z0-9]/g, '_');
+        if (typeof auth === 'undefined' || !auth || typeof auth.sendSignInLinkToEmail !== 'function') {
+            showToast("⚠️ Ingresá con Google o con tu contraseña.");
+            return false;
+        }
 
+        showToast("📧 Enviando enlace de acceso seguro a tu correo...");
         try {
-            // Attempt 1: Sign in with existing account + default password
-            await auth.signInWithEmailAndPassword(cleanEmail, defaultPassword);
-            localStorage.setItem('last_active_email', cleanEmail);
-            showToast("✅ ¡Sesión iniciada!");
-            // onAuthStateChanged handles profile sync, subscriptions, and navigation
+            const actionCodeSettings = {
+                url: window.location.origin + '/app/',
+                handleCodeInApp: true
+            };
+            await auth.sendSignInLinkToEmail(cleanEmail, actionCodeSettings);
+            try { localStorage.setItem('emailForSignIn', cleanEmail); } catch(e) {}
+            showToast("✅ ¡Revisá tu correo! Te enviamos un enlace mágico para ingresar sin contraseña.");
             return true;
-        } catch (signInErr) {
-            // Attempt 2: Account doesn't exist — create it
-            try {
-                await auth.createUserWithEmailAndPassword(cleanEmail, defaultPassword);
-                // Save initial profile for new user
-                await DB.saveUser({
-                    email: cleanEmail,
-                    name: cleanEmail.split('@')[0],
-                    role: 'user',
-                    avatar: `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(cleanEmail)}`,
-                    serviceConfig: JSON.parse(JSON.stringify(this.serviceConfig)),
-                    notificationSettings: { enabled: false, leadTime: 60 }
-                });
-                localStorage.setItem('last_active_email', cleanEmail);
-                showToast("✅ ¡Cuenta creada y sesión iniciada!");
-                // onAuthStateChanged handles the rest
-                return true;
-            } catch (createErr) {
-                if (createErr.code === 'auth/email-already-in-use') {
-                    // Account exists with a real password or Google — prompt user
-                    showToast("⚠️ Esta cuenta tiene contraseña propia. Ingresá tu contraseña arriba o usá el botón de Google.");
-                    return false;
-                }
-                console.error("Error loginByEmail:", createErr);
-                showToast("⚠️ " + (createErr.message || "Error al conectar. Intentá con Google."));
-                return false;
-            }
+        } catch (err) {
+            console.warn("Email Link Auth notice:", err);
+            showToast("⚠️ Ingresá tu contraseña arriba o usá el botón 'Continuar con Google'.");
+            return false;
         }
     },
 
@@ -675,6 +656,27 @@ window.store = {
                 if (window.router && window.router.initialized) router.handleRoute();
                 return;
             }
+
+            // Completar inicio de sesión por Email Link (Passwordless) si corresponde
+            try {
+                if (typeof auth.isSignInWithEmailLink === 'function' && auth.isSignInWithEmailLink(window.location.href)) {
+                    let emailForSignIn = localStorage.getItem('emailForSignIn');
+                    if (!emailForSignIn) {
+                        emailForSignIn = window.prompt('Confirmá tu email para completar el ingreso:');
+                    }
+                    if (emailForSignIn) {
+                        auth.signInWithEmailLink(emailForSignIn.trim().toLowerCase(), window.location.href)
+                            .then(() => {
+                                try { localStorage.removeItem('emailForSignIn'); } catch(e) {}
+                                if (window.history && window.history.replaceState) {
+                                    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+                                }
+                                showToast("✅ ¡Sesión iniciada con enlace seguro!");
+                            })
+                            .catch((err) => console.warn("Email link completion error:", err));
+                    }
+                }
+            } catch(e) {}
 
             auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
                 .catch((e) => console.error("Persistence Error:", e))
@@ -938,15 +940,29 @@ window.store = {
             jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
         };
 
-        // Generar
-        html2pdf().set(opt).from(tempContainer).save().then(() => {
-            document.body.removeChild(tempContainer);
-            showToast("✅ PDF Exportado con Éxito");
-        }).catch(err => {
-            console.error("PDF Generate error:", err);
-            document.body.removeChild(tempContainer);
-            showToast("❌ Hubo un error al generar el PDF");
-        });
+        // Generar (carga html2pdf bajo demanda si aún no fue cargado)
+        const runPdfExport = () => {
+            html2pdf().set(opt).from(tempContainer).save().then(() => {
+                document.body.removeChild(tempContainer);
+                showToast("✅ PDF Exportado con Éxito");
+            }).catch(err => {
+                console.error("PDF Generate error:", err);
+                document.body.removeChild(tempContainer);
+                showToast("❌ Hubo un error al generar el PDF");
+            });
+        };
+
+        if (typeof html2pdf === 'undefined' && typeof window._loadScriptsOnce === 'function') {
+            window._loadScriptsOnce(['https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'])
+                .then(runPdfExport)
+                .catch(err => {
+                    console.error("PDF Lib load error:", err);
+                    document.body.removeChild(tempContainer);
+                    showToast("❌ No se pudo cargar el generador de PDF");
+                });
+        } else {
+            runPdfExport();
+        }
     },
 
     async addExpense(category, amount, description) {
@@ -1018,12 +1034,13 @@ window.store = {
     },
 
     async fetchGlobalConfig() {
+        if (!this.isAdmin()) return;
         if (typeof DB !== 'undefined' && DB.getGlobalSetting) {
             const key = await DB.getGlobalSetting('geminiApiKey');
             if (key) {
                 window.globalSystemConfig = window.globalSystemConfig || {};
                 window.globalSystemConfig.geminiApiKey = key;
-                console.log("ℹ️ Clave global de Gemini AI cargada desde la base de datos.");
+                console.log("ℹ️ Clave global de Gemini AI cargada (Admin).");
             }
         }
     },
@@ -1449,11 +1466,10 @@ window.store = {
     },
 
     isAdmin() {
-        if (localStorage.getItem('super_admin_mode') === 'true') return true;
         if (!this.user) return false;
-        if (this.user.role === 'admin' || this.user.isSuperAdmin) return true;
         const lower = (this.user.email || '').toLowerCase().trim();
-        return ADMIN_EMAILS.includes(lower);
+        if (ADMIN_EMAILS.includes(lower)) return true;
+        return this.user.role === 'admin' || this.user.isSuperAdmin === true;
     }
 };
 

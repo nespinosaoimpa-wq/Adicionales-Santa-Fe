@@ -84,27 +84,29 @@ ALTER TABLE holidays ENABLE ROW LEVEL SECURITY;
 -- Nota: La aplicación envía el email del usuario en cada petición.
 -- Estas reglas asumen que el cliente es confiable (Hybrid Trust model).
 
--- Políticas para PROFILES (Híbrido)
+-- Políticas para PROFILES (Cerradas al dueño autenticado por JWT)
 DROP POLICY IF EXISTS "Users can only access their own profile" ON profiles;
 CREATE POLICY "Users can only access their own profile" ON profiles 
-    FOR ALL USING (true) -- En modo híbrido sin JWT de Supabase, permitimos SELECT/UPSERT
-    WITH CHECK (true); -- La seguridad real recae en la aplicación y Firebase
+    FOR ALL USING (auth.role() = 'authenticated' AND lower(email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'))
+    WITH CHECK (auth.role() = 'authenticated' AND lower(email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
 
--- Políticas para SERVICIOS (Híbrido)
+-- Políticas para SERVICIOS (Cerradas al dueño autenticado por JWT)
 DROP POLICY IF EXISTS "Users can only access their own services" ON services;
 CREATE POLICY "Users can only access their own services" ON services 
-    FOR ALL USING (true)
-    WITH CHECK (true);
+    FOR ALL USING (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'))
+    WITH CHECK (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
 
--- Políticas para GASTOS (Híbrido)
+-- Políticas para GASTOS (Cerradas al dueño autenticado por JWT)
 DROP POLICY IF EXISTS "Users can only access their own expenses" ON expenses;
 CREATE POLICY "Users can only access their own expenses" ON expenses 
-    FOR ALL USING (true)
-    WITH CHECK (true);
+    FOR ALL USING (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'))
+    WITH CHECK (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
 
 -- Políticas para RESEÑAS
 DROP POLICY IF EXISTS "Allow public insert for reviews" ON public.user_reviews;
 DROP POLICY IF EXISTS "Anyone can view reviews" ON public.user_reviews;
+DROP POLICY IF EXISTS "Auth users can insert reviews" ON public.user_reviews;
+DROP POLICY IF EXISTS "Public can view reviews" ON public.user_reviews;
 CREATE POLICY "Auth users can insert reviews" ON public.user_reviews 
     FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 CREATE POLICY "Public can view reviews" ON public.user_reviews 
@@ -113,6 +115,8 @@ CREATE POLICY "Public can view reviews" ON public.user_reviews
 -- Políticas para REGISTROS DE CONSULTAS
 DROP POLICY IF EXISTS "Users can insert query logs" ON public.query_logs;
 DROP POLICY IF EXISTS "Admin can view query logs" ON public.query_logs;
+DROP POLICY IF EXISTS "Auth users can insert query logs" ON public.query_logs;
+DROP POLICY IF EXISTS "Users can only view their own logs" ON public.query_logs;
 CREATE POLICY "Auth users can insert query logs" ON public.query_logs 
     FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 CREATE POLICY "Users can only view their own logs" ON public.query_logs 
@@ -120,6 +124,7 @@ CREATE POLICY "Users can only view their own logs" ON public.query_logs
 
 -- Políticas para FERIADOS
 DROP POLICY IF EXISTS "Anyone can view holidays" ON public.holidays;
+DROP POLICY IF EXISTS "Public can view holidays" ON public.holidays;
 CREATE POLICY "Public can view holidays" ON public.holidays 
     FOR SELECT USING (true); -- Cualquiera puede leer los feriados
 
@@ -194,13 +199,41 @@ ALTER TABLE interventions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE procedures ENABLE ROW LEVEL SECURITY;
 ALTER TABLE procedure_persons ENABLE ROW LEVEL SECURITY;
 
--- Políticas públicas temporales para el cliente
-CREATE POLICY "Public interventions access" ON interventions FOR ALL USING (true);
-CREATE POLICY "Public procedures access" ON procedures FOR ALL USING (true);
-CREATE POLICY "Public procedure_persons access" ON procedure_persons FOR ALL USING (true);
+-- Políticas seguras para módulos operativos (solo usuarios autenticados sobre sus propios registros)
+DROP POLICY IF EXISTS "Public interventions access" ON interventions;
+DROP POLICY IF EXISTS "Public procedures access" ON procedures;
+DROP POLICY IF EXISTS "Public procedure_persons access" ON procedure_persons;
+DROP POLICY IF EXISTS "Owner interventions access" ON interventions;
+DROP POLICY IF EXISTS "Owner procedures access" ON procedures;
+DROP POLICY IF EXISTS "Owner procedure_persons access" ON procedure_persons;
 
--- Otorgar permisos
-GRANT ALL ON interventions, procedures, procedure_persons TO anon, authenticated;
+CREATE POLICY "Owner interventions access" ON interventions
+    FOR ALL USING (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'))
+    WITH CHECK (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
+
+CREATE POLICY "Owner procedures access" ON procedures
+    FOR ALL USING (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'))
+    WITH CHECK (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
+
+CREATE POLICY "Owner procedure_persons access" ON procedure_persons
+    FOR ALL USING (
+        auth.role() = 'authenticated' AND EXISTS (
+            SELECT 1 FROM procedures p
+            WHERE p.id = procedure_persons.procedure_id
+              AND lower(p.user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email')
+        )
+    )
+    WITH CHECK (
+        auth.role() = 'authenticated' AND EXISTS (
+            SELECT 1 FROM procedures p
+            WHERE p.id = procedure_persons.procedure_id
+              AND lower(p.user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email')
+        )
+    );
+
+-- Revocar acceso anónimo y restringir a authenticated
+REVOKE ALL ON interventions, procedures, procedure_persons FROM anon, public;
+GRANT SELECT, INSERT, UPDATE, DELETE ON interventions, procedures, procedure_persons TO authenticated;
 
 -- ── 8. AUDITORÍA DE SEGURIDAD ──────────────────────────────────
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -215,5 +248,12 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 
 ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public audit access" ON audit_log FOR ALL USING (true);
-GRANT ALL ON audit_log TO anon, authenticated;
+DROP POLICY IF EXISTS "Public audit access" ON audit_log;
+DROP POLICY IF EXISTS "Owner insert audit_log" ON audit_log;
+DROP POLICY IF EXISTS "Owner read audit_log" ON audit_log;
+CREATE POLICY "Owner insert audit_log" ON audit_log
+    FOR INSERT WITH CHECK (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
+CREATE POLICY "Owner read audit_log" ON audit_log
+    FOR SELECT USING (auth.role() = 'authenticated' AND lower(user_email) = lower(current_setting('request.jwt.claims', true)::jsonb->>'email'));
+REVOKE ALL ON audit_log, profiles, services, expenses FROM anon, public;
+GRANT SELECT, INSERT, UPDATE, DELETE ON audit_log TO authenticated;

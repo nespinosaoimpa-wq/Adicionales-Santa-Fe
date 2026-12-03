@@ -13,6 +13,12 @@ window.GeminiService = {
             || '';
     },
 
+    isAvailable() {
+        if (this.getApiKey()) return true;
+        const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+        return !!fbUser || !!(window.store && window.store.user);
+    },
+
     setApiKey(key) {
         if (key) {
             localStorage.setItem('gemini_api_key', key.trim());
@@ -70,19 +76,8 @@ REGLAS DE RESPUESTA:
      * @returns {Promise<{success: boolean, text?: string, error?: string, source: string, needApiKey?: boolean}>}
      */
     async query(userPrompt, options = {}) {
-        const apiKey = this.getApiKey();
-        
-        // If no API key is set yet, notify caller
-        if (!apiKey) {
-            return {
-                success: false,
-                needApiKey: true,
-                source: 'none',
-                message: "🔑 Se requiere configurar la API Key gratuita de Google Gemini para habilitar la respuesta generativa en vivo."
-            };
-        }
-
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+        const localByokKey = localStorage.getItem('gemini_api_key') || '';
+        const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
 
         // Build contents array with conversation history
         const contents = [];
@@ -120,12 +115,27 @@ REGLAS DE RESPUESTA:
             }
         };
 
+        let endpoint = '/api/gemini';
+        const headers = { "Content-Type": "application/json" };
+
+        if (localByokKey) {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(localByokKey)}`;
+        } else if (fbUser && typeof fbUser.getIdToken === 'function') {
+            const idToken = await fbUser.getIdToken();
+            headers['Authorization'] = `Bearer ${idToken}`;
+        } else {
+            return {
+                success: false,
+                needApiKey: true,
+                source: 'none',
+                message: "🔑 Iniciá sesión o configurá tu API Key personal de Google Gemini para habilitar la respuesta generativa en vivo."
+            };
+        }
+
         try {
             const response = await fetch(endpoint, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers,
                 body: JSON.stringify(payload)
             });
 

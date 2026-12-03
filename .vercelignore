@@ -1,0 +1,22 @@
+# Archivos de seguridad, base de datos y configuración interna
+*.rules
+*.sql
+*.ps1
+*.py
+*.md
+
+# Documentos y material pesado de estudio
+*.docx
+*.xls
+*.xlsx
+*.pptx
+Material_de_Ascenso_ISEP/
+
+# Directorios de desarrollo, pruebas y herramientas
+scratch/
+tests/
+.venv/
+.github/
+.git/
+node_modules/
+.vscode/

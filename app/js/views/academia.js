@@ -386,7 +386,7 @@ function _isIsepPro() {
     // 1. Super Administrador exclusivo siempre tiene acceso
     if (typeof store !== 'undefined' && store.isAdmin && store.isAdmin()) return true;
 
-    // 2. Suscripción verificada en base de datos (Firestore / Supabase)
+    // 2. Suscripción verificada en base de datos (Firestore)
     if (typeof store !== 'undefined' && store.user) {
         if (store.user.pro_member === true) return true;
         if (store.user.isep_pro === true) return true;
@@ -394,26 +394,40 @@ function _isIsepPro() {
         if (store.user.plan === 'pro') return true;
     }
 
-    // 3. Código oficial de activación validado en este dispositivo
-    if (localStorage.getItem('isep_pro_code_active') === 'true') return true;
-
     return false;
 }
 
-function _activateIsepProWithCode(code) {
+async function _activateIsepProWithCode(code) {
     const clean = (code || '').trim().toUpperCase();
-    const validCodes = ['ISEP2026', 'ASCENSO2026', 'PRO5000', 'PRO2000', 'SANTAFE2026', 'ADMINISEP'];
-    if (validCodes.includes(clean)) {
-        localStorage.setItem('isep_pro_code_active', 'true');
-        if (typeof store !== 'undefined' && store.user && store.user.email) {
-            store.user.pro_member = true;
-            store.user.isep_pro = true;
-            store.user.pro_status = 'approved';
-            if (typeof DB !== 'undefined' && DB.saveUser) {
-                DB.saveUser(store.user).catch(() => {});
+    if (!clean) return false;
+    try {
+        const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+        if (!fbUser) return false;
+        const idToken = await fbUser.getIdToken();
+        const resp = await fetch('/api/redeem-code', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ code: clean })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.valid) {
+            if (typeof DB !== 'undefined' && DB.notifyAcademyPayment && store.user) {
+                await DB.notifyAcademyPayment({
+                    user_email: store.user.email,
+                    user_name: store.user.name || store.user.email,
+                    plan: 'isep_pro',
+                    amount: 0,
+                    promo_code: clean,
+                    status: 'pending'
+                }).catch(() => {});
             }
+            return true;
         }
-        return true;
+    } catch (e) {
+        console.warn('Redeem code error:', e);
     }
     return false;
 }
@@ -1688,28 +1702,18 @@ window._showIsepProModal = function() {
     document.body.appendChild(modal);
 };
 
-window._promptActivationCode = function() {
-
+window._promptActivationCode = async function() {
     const code = prompt("Ingresá tu código de activación o comprobante ISEP PRO:");
-
     if (!code) return;
-
-    if (_activateIsepProWithCode(code)) {
-
-        alert("🎉 ¡Suscripción ISEP PRO Activada con éxito! Ya tenés acceso ilimitado a todos los simuladores.");
-
+    const ok = await _activateIsepProWithCode(code);
+    if (ok) {
+        alert("🎉 ¡Código validado! Tu solicitud fue registrada para activación inmediata.");
         const modal = document.getElementById('isep-pro-modal');
-
         if (modal) modal.remove();
-
         renderAcademia();
-
     } else {
-
         alert("❌ Código inválido. Por favor comunicate por WhatsApp para verificar tu pago.");
-
     }
-
 };
 
 
