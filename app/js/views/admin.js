@@ -110,6 +110,9 @@ async function renderAdmin(container) {
     }
 
     window._showAvatarModal = (avatarUrl, name, email) => {
+        const safeUrl = (typeof avatarUrl === 'string' && /^https?:\/\//i.test(avatarUrl)) ? escapeHTML(avatarUrl) : '';
+        const safeName = typeof escapeHTML === 'function' ? escapeHTML(name || '') : (name || '');
+        const safeEmail = typeof escapeHTML === 'function' ? escapeHTML(email || '') : (email || '');
         const overlay = document.createElement('div');
         overlay.className = 'fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-6';
         overlay.innerHTML = `
@@ -118,10 +121,10 @@ async function renderAdmin(container) {
                     <span class="material-symbols-outlined text-sm">close</span>
                 </button>
                 <div class="size-48 rounded-full border-4 border-primary/30 overflow-hidden mb-4 shadow-xl">
-                    <img src="${avatarUrl}" class="w-full h-full object-cover animate-fade-in">
+                    <img src="${safeUrl}" class="w-full h-full object-cover animate-fade-in">
                 </div>
-                <h3 class="text-lg font-black text-white text-center">${name}</h3>
-                <p class="text-xs text-slate-400 font-mono mt-1">${email}</p>
+                <h3 class="text-lg font-black text-white text-center">${safeName}</h3>
+                <p class="text-xs text-slate-400 font-mono mt-1">${safeEmail}</p>
                 <div class="mt-6 w-full flex justify-center">
                     <button onclick="this.closest('.fixed').remove()" class="px-6 py-2 bg-primary text-white text-xs font-bold rounded-xl active:scale-95 hover:bg-primary/95 transition-all shadow-lg shadow-primary/20">Cerrar</button>
                 </div>
@@ -134,20 +137,20 @@ async function renderAdmin(container) {
     window.filterAdminUsers = () => {
         const searchQuery = document.getElementById('adminUserSearch')?.value.toLowerCase().trim() || '';
         const dateQuery = document.getElementById('adminUserDateFilter')?.value || '';
-        
+
         const rows = document.querySelectorAll('#adminUserTableBody tr');
         let visibleCount = 0;
-        
+
         rows.forEach(row => {
             const name = (row.getAttribute('data-name') || '').toLowerCase();
             const email = (row.getAttribute('data-email') || '').toLowerCase();
             const lastLoginIso = row.getAttribute('data-lastlogin');
-            
+
             let matchSearch = true;
             if (searchQuery) {
                 matchSearch = name.includes(searchQuery) || email.includes(searchQuery);
             }
-            
+
             let matchDate = true;
             if (dateQuery && lastLoginIso) {
                 const d = new Date(lastLoginIso);
@@ -156,7 +159,7 @@ async function renderAdmin(container) {
             } else if (dateQuery && !lastLoginIso) {
                 matchDate = false;
             }
-            
+
             if (matchSearch && matchDate) {
                 row.style.display = '';
                 visibleCount++;
@@ -164,7 +167,7 @@ async function renderAdmin(container) {
                 row.style.display = 'none';
             }
         });
-        
+
         const badge = document.getElementById('userCountBadge');
         if (badge) {
             if (searchQuery || dateQuery) {
@@ -189,19 +192,19 @@ async function renderAdmin(container) {
             const allServices = window.allServices || [];
             const stats = DB.calculateStats(allUsers, allServices, window.adminDateFilter);
 
-        // Calculate approval rating and average stars
-        const reviewsArray = Array.from(reviewsMap.values());
-        const totalReviews = reviewsArray.length;
-        let approvalRate = 0;
-        let averageRating = 0;
-        if (totalReviews > 0) {
-            const positiveReviews = reviewsArray.filter(r => r.rating >= 4).length;
-            approvalRate = Math.round((positiveReviews / totalReviews) * 100);
-            const sumRatings = reviewsArray.reduce((acc, r) => acc + (parseInt(r.rating) || 0), 0);
-            averageRating = (sumRatings / totalReviews).toFixed(1);
-        }
+            // Calculate approval rating and average stars
+            const reviewsArray = Array.from(reviewsMap.values());
+            const totalReviews = reviewsArray.length;
+            let approvalRate = 0;
+            let averageRating = 0;
+            if (totalReviews > 0) {
+                const positiveReviews = reviewsArray.filter(r => r.rating >= 4).length;
+                approvalRate = Math.round((positiveReviews / totalReviews) * 100);
+                const sumRatings = reviewsArray.reduce((acc, r) => acc + (parseInt(r.rating) || 0), 0);
+                averageRating = (sumRatings / totalReviews).toFixed(1);
+            }
 
-        container.innerHTML = `
+            container.innerHTML = `
         <div class="min-h-screen bg-background-light dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 font-sans pb-24 animate-fade-in">
             <!-- Glass Header -->
             <header class="sticky top-0 z-50 bg-background-light/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/5 px-6 h-20 flex items-center justify-between shadow-2xl">
@@ -377,16 +380,16 @@ async function renderAdmin(container) {
                         </h3>
                         <div class="space-y-4 overflow-y-auto flex-1 pr-2 custom-scrollbar">
                             ${!reviewsLoaded ? '<p class="text-slate-500 text-xs italic text-center py-8">Cargando buzón...</p>' :
-                reviewsMap.size === 0 ? '<p class="text-slate-500 text-xs italic text-center py-8 font-bold uppercase tracking-widest opacity-30">No hay reseñas aún</p>' :
-                    Array.from(reviewsMap.values()).sort((a, b) => {
-                        const dateA = new Date(a.created_at || a.timestamp || 0).getTime();
-                        const dateB = new Date(b.created_at || b.timestamp || 0).getTime();
-                        return dateB - dateA;
-                    }).map(r => {
-                        const isAlert = r.comment.startsWith('[CRITICAL-MH]') || r.comment.startsWith('[CRISIS]');
-                        const displayComment = isAlert ? r.comment.replace(/^\[CRITICAL-MH\]|^\[CRISIS\]/, '').trim() : r.comment;
+                    reviewsMap.size === 0 ? '<p class="text-slate-500 text-xs italic text-center py-8 font-bold uppercase tracking-widest opacity-30">No hay reseñas aún</p>' :
+                        Array.from(reviewsMap.values()).sort((a, b) => {
+                            const dateA = new Date(a.created_at || a.timestamp || 0).getTime();
+                            const dateB = new Date(b.created_at || b.timestamp || 0).getTime();
+                            return dateB - dateA;
+                        }).map(r => {
+                            const isAlert = r.comment.startsWith('[CRITICAL-MH]') || r.comment.startsWith('[CRISIS]');
+                            const displayComment = isAlert ? r.comment.replace(/^\[CRITICAL-MH\]|^\[CRISIS\]/, '').trim() : r.comment;
 
-                        return `
+                            return `
                                 <div class="p-4 ${isAlert ? 'bg-red-500/10 border-red-500/30' : 'bg-white/5 border-white/5'} rounded-2xl border animate-fade-in">
                                     <div class="flex justify-between items-start mb-2">
                                         <div class="flex flex-col">
@@ -403,7 +406,7 @@ async function renderAdmin(container) {
                                     <p class="text-[8px] text-slate-600 mt-2 text-right uppercase font-bold">${_formatAdminDate(r.created_at || r.timestamp)}</p>
                                 </div>
                             `;
-                    }).join('')}
+                        }).join('')}
                         </div>
                     </div>
 
@@ -419,8 +422,8 @@ async function renderAdmin(container) {
                         </div>
                         <div class="space-y-3 overflow-y-auto flex-1 pr-2 custom-scrollbar">
                             ${window.queryLogs === null ? '<p class="text-slate-500 text-xs italic text-center py-8">Conectando con Supabase...</p>' :
-                window.queryLogs.length === 0 ? '<p class="text-slate-500 text-xs italic text-center py-8">Sin consultas registradas aun</p>' :
-                    window.queryLogs.map(log => `
+                    window.queryLogs.length === 0 ? '<p class="text-slate-500 text-xs italic text-center py-8">Sin consultas registradas aun</p>' :
+                        window.queryLogs.map(log => `
                                 <div class="p-3 bg-white/5 border border-white/5 rounded-2xl space-y-2">
                                     <div class="flex justify-between items-center">
                                         <span class="text-[8px] font-black text-slate-500 uppercase tracking-widest">${log.category}</span>
@@ -445,17 +448,17 @@ async function renderAdmin(container) {
                         </h3>
                         <div class="space-y-4 overflow-y-auto flex-1 pr-2 custom-scrollbar">
                             ${!stats.topUsersByUsage || stats.topUsersByUsage.length === 0 ? '<p class="text-slate-500 text-xs italic text-center py-8">Sin registros de uso</p>' :
-                            stats.topUsersByUsage.map((u, index) => {
-                                const rankColors = [
-                                    'bg-amber-500/20 text-amber-400 border-amber-500/30',
-                                    'bg-slate-300/20 text-slate-300 border-slate-300/30',
-                                    'bg-amber-700/20 text-amber-600 border-amber-700/30',
-                                    'bg-white/5 text-slate-400 border-white/5',
-                                    'bg-white/5 text-slate-400 border-white/5'
-                                ];
-                                const rankBadge = index < 3 ? `🏆 ${index + 1}°` : `${index + 1}°`;
-                                
-                                return `
+                    stats.topUsersByUsage.map((u, index) => {
+                        const rankColors = [
+                            'bg-amber-500/20 text-amber-400 border-amber-500/30',
+                            'bg-slate-300/20 text-slate-300 border-slate-300/30',
+                            'bg-amber-700/20 text-amber-600 border-amber-700/30',
+                            'bg-white/5 text-slate-400 border-white/5',
+                            'bg-white/5 text-slate-400 border-white/5'
+                        ];
+                        const rankBadge = index < 3 ? `🏆 ${index + 1}°` : `${index + 1}°`;
+
+                        return `
                                     <div class="p-3 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-between hover:bg-white/[0.08] transition-all duration-200">
                                         <div class="flex items-center gap-3">
                                             <div class="size-10 rounded-full bg-slate-700 cursor-pointer overflow-hidden border border-white/10 hover:scale-105 transition-all" onclick="window._showAvatarModal('${u.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}', '${u.name}', '${u.email}')">
@@ -474,7 +477,7 @@ async function renderAdmin(container) {
                                         </div>
                                     </div>
                                 `;
-                            }).join('')}
+                    }).join('')}
                         </div>
                     </div>
                 </div>
@@ -667,7 +670,7 @@ async function renderAdmin(container) {
         </div>
         `;
 
-        _mountAdminCharts(stats.chartData);
+            _mountAdminCharts(stats.chartData);
         } catch (err) {
             console.error('Error en updateUI Admin Hub:', err);
         }
@@ -725,7 +728,7 @@ async function renderAdmin(container) {
 
     // Render inicial inmediato: nunca colgarse en el spinner
     updateUI();
-    setTimeout(() => { try { updateUI(); } catch(e) {} }, 1200);
+    setTimeout(() => { try { updateUI(); } catch (e) { } }, 1200);
 
     window.saveAdminGeminiKey = (e) => {
         e.preventDefault();
@@ -759,7 +762,7 @@ async function renderAdmin(container) {
             }
             updateUI();
             if (window.location.hash === '#admin' && window.router) router.handleRoute();
-        } catch(e) {
+        } catch (e) {
             if (window.showToast) showToast("Error al rechazar pago: " + e.message);
         }
     };
@@ -787,7 +790,7 @@ async function renderAdmin(container) {
             }
             updateUI();
             if (window.location.hash === '#admin' && window.router) router.handleRoute();
-        } catch(e) {
+        } catch (e) {
             if (window.showToast) showToast("Error al aprobar pago: " + e.message);
         }
     };
@@ -809,7 +812,7 @@ async function renderAdmin(container) {
             window.globalSystemConfig = window.globalSystemConfig || {};
             window.globalSystemConfig.geminiApiKey = key;
             updateUI();
-        } catch(e) {
+        } catch (e) {
             showToast("❌ Error al guardar la clave: " + e.message);
         }
     };
@@ -1179,7 +1182,7 @@ function renderAdminMetrics(container) {
                 </div>
                 <div class="bg-gradient-to-br from-blue-500/20 to-blue-600/5 rounded-2xl p-5 border border-blue-500/10">
                     <p class="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-1">Total Semanal</p>
-                    <p class="text-3xl font-black text-white">${summary.dailyRecords.slice(-7).reduce((s,r) => s + (r.visits||0), 0)}</p>
+                    <p class="text-3xl font-black text-white">${summary.dailyRecords.slice(-7).reduce((s, r) => s + (r.visits || 0), 0)}</p>
                 </div>
                 <div class="bg-gradient-to-br from-purple-500/20 to-purple-600/5 rounded-2xl p-5 border border-purple-500/10">
                     <p class="text-[9px] font-black text-purple-400 uppercase tracking-widest mb-1">Páginas Vistas 14d</p>

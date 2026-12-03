@@ -108,7 +108,7 @@ function step1HTML() {
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-primary uppercase ml-1">Lugar del Hecho</label>
                     <div class="relative">
-                        <input type="text" id="p-loc" value="${procData.loc}" onchange="procData.loc = this.value" placeholder="Ej: Av. San Martín 1500" class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-sm text-white focus:ring-1 focus:ring-primary outline-none pr-12">
+                        <input type="text" id="p-loc" value="${typeof escapeHTML === 'function' ? escapeHTML(procData.loc || '') : (procData.loc || '')}" onchange="procData.loc = this.value" placeholder="Ej: Av. San Martín 1500" class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-sm text-white focus:ring-1 focus:ring-primary outline-none pr-12">
                         <button type="button" onclick="window._getProcGPS()" class="absolute right-2 top-2 p-2 text-primary hover:text-blue-400 bg-primary/10 rounded-lg transition-colors flex items-center justify-center">
                             <span class="material-symbols-outlined text-lg">my_location</span>
                         </button>
@@ -118,7 +118,7 @@ function step1HTML() {
 
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold text-primary uppercase ml-1">Relato Breve (Notas)</label>
-                    <textarea id="p-notes" onchange="procData.notes = this.value" placeholder="Describa brevemente la situación..." class="w-full h-32 bg-white/5 border border-white/10 rounded-xl p-4 text-sm text-white focus:ring-1 focus:ring-primary outline-none resize-none">${procData.notes}</textarea>
+                    <textarea id="p-notes" onchange="procData.notes = this.value" placeholder="Describa brevemente la situación..." class="w-full h-32 bg-white/5 border border-white/10 rounded-xl p-4 text-sm text-white focus:ring-1 focus:ring-primary outline-none resize-none">${typeof escapeHTML === 'function' ? escapeHTML(procData.notes || '') : (procData.notes || '')}</textarea>
                 </div>
             </div>
         </div>

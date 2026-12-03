@@ -23,17 +23,12 @@
         // 1. Super Administrador siempre tiene acceso total
         if (typeof store !== 'undefined' && store.isAdmin && store.isAdmin()) return true;
 
-        // 2. Verificación en perfil de usuario (aprobado por el administrador)
+        // 2. Verificación en perfil de usuario (aprobado por el administrador en Firestore)
         if (typeof store !== 'undefined' && store.user) {
             const u = store.user;
             if (u.cursos_access === true) return true;
             if (u.pro_status === 'approved' && (u.isep_pro || u.pro_member)) return true;
         }
-
-        // 3. Verificación local persistente
-        try {
-            if (localStorage.getItem('asf_cursos_access_approved') === 'true') return true;
-        } catch(e) {}
 
         return false;
     };
@@ -51,7 +46,6 @@
                         store.user.isep_pro = true;
                     }
                     try {
-                        localStorage.setItem('asf_cursos_access_approved', 'true');
                         localStorage.removeItem('asf_cursos_pending');
                     } catch(e) {}
                     if (window.showToast) {

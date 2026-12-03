@@ -74,9 +74,11 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+    if (event.request.method !== 'GET') return;
     const url = event.request.url;
-    // Completely bypass external services and auth handlers so service worker never touches them
+    // Completely bypass external services, auth handlers, and /api/ endpoints
     if (
+        url.includes('/api/') ||
         url.includes('googleapis.com') ||
         url.includes('google.com') ||
         url.includes('google-analytics.com') ||
@@ -90,10 +92,36 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    const reqUrl = new URL(url);
+    const isHtmlOrVersion = event.request.mode === 'navigate'
+        || reqUrl.pathname.endsWith('.html')
+        || reqUrl.pathname.endsWith('/')
+        || reqUrl.pathname.endsWith('version.json');
+    const isVersionedAsset = reqUrl.search.includes('v=')
+        || /\.(png|jpg|jpeg|webp|svg|woff2|pdf)$/i.test(reqUrl.pathname);
+
+    if (isVersionedAsset && !isHtmlOrVersion) {
+        // Carril 1: Cache-First para assets versionados e inmutables
+        event.respondWith(
+            caches.match(event.request).then(cached => {
+                if (cached) return cached;
+                return fetch(event.request).then(networkResponse => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const responseClone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+                    }
+                    return networkResponse;
+                });
+            })
+        );
+        return;
+    }
+
+    // Carril 2: Network-First para HTML shell y version.json
     event.respondWith(
         fetch(event.request)
             .then(networkResponse => {
-                if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET') {
+                if (networkResponse && networkResponse.status === 200) {
                     const responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
                 }
@@ -131,7 +159,7 @@ self.addEventListener('push', event => {
     if (event.data) {
         try {
             payload = event.data.json();
-        } catch(e) {
+        } catch (e) {
             payload.body = event.data.text();
         }
     }
