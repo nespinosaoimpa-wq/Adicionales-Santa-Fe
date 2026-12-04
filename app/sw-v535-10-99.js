@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asistentepro-v535.10.101';
+const CACHE_NAME = 'asistentepro-v535.10.102';
 const ASSETS = [
     './',
     './index.html?v=535.10.99',

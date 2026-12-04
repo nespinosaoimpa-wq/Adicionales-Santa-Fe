@@ -34,13 +34,13 @@ const LAZY_ROUTE_SCRIPTS = {
     '#academia': [
         'js/data/academy_data.js?v=535.10.94',
         'js/data/quiz_bank.js?v=535.10.99',
-        'js/views/academia.js?v=535.10.99'
+        'js/views/academia.js?v=535.10.102'
     ],
-    '#admin': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.94'],
-    '#admin/metricas': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.94'],
+    '#admin': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.102'],
+    '#admin/metricas': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.102'],
     '#admin/auditoria': ['js/views/auditoria.js?v=535.10.94'],
     '#diagnostics': ['js/views/diagnostics.js?v=535.10.94'],
-    '#stats': ['js/views/stats.js?v=535.10.101'],
+    '#stats': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/stats.js?v=535.10.102'],
     '#financial': ['https://cdn.jsdelivr.net/npm/chart.js'],
     '#asistente/actas': [
         'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
@@ -50,7 +50,7 @@ const LAZY_ROUTE_SCRIPTS = {
     '#asistente/intervenciones': ['js/views/intervenciones.js?v=535.10.94'],
     '#asistente/procedimiento': [
         'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-        'js/views/procedimiento.js?v=535.10.94'
+        'js/views/procedimiento.js?v=535.10.102'
     ],
     '#asistente/archivos': ['js/views/archivos.js?v=535.10.94']
 };
