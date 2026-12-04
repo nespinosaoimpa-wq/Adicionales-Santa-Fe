@@ -865,6 +865,7 @@ function _renderAdminKPICard(title, value, icon, gradient, textColor) {
 }
 
 function _mountAdminCharts(data) {
+    if (typeof Chart === 'undefined') return;
     const ctxTrend = document.getElementById('adminTrendChart')?.getContext('2d');
     const ctxType = document.getElementById('adminTypeChart')?.getContext('2d');
     if (!ctxTrend) return; // Type chart might not be in the current HTML

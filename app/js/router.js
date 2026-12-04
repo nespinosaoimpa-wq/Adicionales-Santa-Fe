@@ -15,7 +15,12 @@ window._loadScriptsOnce = function(urls) {
                 s.onload = () => resolve();
                 s.onerror = () => {
                     _loadedLazyScripts.delete(url);
-                    reject(new Error('No se pudo cargar ' + url));
+                    if (url.startsWith('http://') || url.startsWith('https://')) {
+                        console.warn('⚠️ Optional external script failed to load:', url);
+                        resolve();
+                    } else {
+                        reject(new Error('No se pudo cargar ' + url));
+                    }
                 };
                 document.head.appendChild(s);
             });
@@ -35,7 +40,7 @@ const LAZY_ROUTE_SCRIPTS = {
     '#admin/metricas': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.94'],
     '#admin/auditoria': ['js/views/auditoria.js?v=535.10.94'],
     '#diagnostics': ['js/views/diagnostics.js?v=535.10.94'],
-    '#stats': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/stats.js?v=535.10.101'],
+    '#stats': ['js/views/stats.js?v=535.10.101'],
     '#financial': ['https://cdn.jsdelivr.net/npm/chart.js'],
     '#asistente/actas': [
         'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
