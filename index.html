@@ -74,11 +74,11 @@
 
     <meta name="apple-mobile-web-app-title" content="Adicionales SF">
 
-    <link rel="apple-touch-icon" href="app/assets/icon-512.png">
+    <link rel="apple-touch-icon" href="app/assets/icon-512.png?v=navidad2026">
 
-    <link rel="apple-touch-icon" sizes="180x180" href="app/assets/icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="app/assets/icon-512.png?v=navidad2026">
 
-    <link rel="icon" type="image/png" sizes="512x512" href="app/assets/icon-512.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="app/assets/icon-512.png?v=navidad2026">
 
     <meta name="theme-color" content="#0f172a">
 
@@ -878,8 +878,14 @@
 
                     <a href="#" class="flex items-center gap-3.5 group">
 
-                        <!-- Escudo Oficial 3D de Santa Fe en capsula de cristal -->
-
+                        <!-- Escudo Oficial 3D de Santa Fe en capsula de cristal + Gorro Navideño -->
+                        <div class="relative">
+                            <svg aria-hidden="true" viewBox="0 0 64 64" class="w-7 h-7 absolute -top-3 -right-2.5 z-20 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+                                <path d="M12 42 L34 10 L52 44 Z" fill="#dc2626"/>
+                                <path d="M34 10 L52 44 L40 42 Z" fill="#b91c1c"/>
+                                <rect x="8" y="39" width="46" height="9" rx="4.5" fill="#f8fafc"/>
+                                <circle cx="34" cy="10" r="5" fill="#ffffff"/>
+                            </svg>
                         <div
 
                             class="relative size-12 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950/80 to-slate-900 border border-white/20 shadow-[0_0_25px_rgba(246,180,38,0.4)] group-hover:scale-105 group-hover:border-santa-gold transition-all duration-300 flex items-center justify-center p-1 overflow-hidden backdrop-blur-md">
@@ -894,6 +900,7 @@
 
                                 class="size-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] relative z-10">
 
+                        </div>
                         </div>
 
                         <div class="flex flex-col">
@@ -2075,6 +2082,37 @@
 
         });
 
+    </script>
+
+    <!-- Impronta Navideña Sutil (nieve ligera y guirnalda superior sin bloquear clics ni alterar colores/tipografía) -->
+    <style>
+        #asf-christmas-garland { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9997; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(220,38,38,0.75) 0 12px, rgba(22,163,74,0.75) 12px 24px, rgba(250,204,21,0.75) 24px 36px, rgba(248,250,252,0.7) 36px 48px); opacity: 0.7; }
+        #asf-christmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+        .asf-flake { position: fixed; top: -20px; color: #ffffff; user-select: none; pointer-events: none; opacity: 0.42; animation: asf-snow-fall linear infinite; }
+        @keyframes asf-snow-fall {
+            0% { transform: translateY(-20px) translateX(0); }
+            50% { transform: translateY(50vh) translateX(12px); }
+            100% { transform: translateY(105vh) translateX(-8px); }
+        }
+        @media (prefers-reduced-motion: reduce) { #asf-christmas-snow { display: none; } }
+    </style>
+    <div id="asf-christmas-garland" aria-hidden="true"></div>
+    <div id="asf-christmas-snow" aria-hidden="true"></div>
+    <script>
+        (function() {
+            const container = document.getElementById('asf-christmas-snow');
+            if (!container) return;
+            for (let i = 0; i < 18; i++) {
+                const f = document.createElement('span');
+                f.className = 'asf-flake';
+                f.textContent = i % 3 === 0 ? '❄' : '•';
+                f.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+                f.style.fontSize = (8 + Math.random() * 6).toFixed(1) + 'px';
+                f.style.animationDuration = (9 + Math.random() * 8).toFixed(2) + 's';
+                f.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
+                container.appendChild(f);
+            }
+        })();
     </script>
 
 </body>

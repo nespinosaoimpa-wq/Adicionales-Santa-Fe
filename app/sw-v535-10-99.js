@@ -1,7 +1,8 @@
-const CACHE_NAME = 'asistentepro-v535.10.102';
+const CACHE_NAME = 'asistentepro-v535.10.103';
 const ASSETS = [
     './',
-    './index.html?v=535.10.99',
+    './index.html?v=535.10.103',
+    './assets/icon-512.png?v=navidad2026',
     './styles.css?v=535.10.101',
     './supabase-config.js?v=535.10.99',
     './firebase-config.js?v=535.10.99',

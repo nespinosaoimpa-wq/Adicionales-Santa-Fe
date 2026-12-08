@@ -56,7 +56,7 @@
 
 
 
-    <meta name="app-version" content="v535.10.102">
+    <meta name="app-version" content="v535.10.103">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="https://adicionalessantafe.com.ar/app/">
 
@@ -118,15 +118,15 @@
 
     <!-- Apple Touch Icons (CRITICAL for iPhone home screen) -->
 
-    <link rel="apple-touch-icon" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" href="assets/icon-512.png?v=navidad2026">
 
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-512.png?v=navidad2026">
 
-    <link rel="apple-touch-icon" sizes="152x152" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="assets/icon-512.png?v=navidad2026">
 
-    <link rel="apple-touch-icon" sizes="120x120" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="assets/icon-512.png?v=navidad2026">
 
-    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=navidad2026">
 
 
 
@@ -204,7 +204,7 @@
 
         // Dynamic PWA Cache Buster & Auto-Updater
 
-        const CURRENT_VERSION = 'v535.10.99';
+        const CURRENT_VERSION = document.querySelector('meta[name="app-version"]')?.content || 'v535.10.103';
 
         try {
 
@@ -268,7 +268,7 @@
 
     <!-- PWA Manifest -->
 
-    <link rel="manifest" href="manifest.json?v=535.10.94">
+    <link rel="manifest" href="manifest.json?v=navidad2026">
 
 
 
@@ -377,7 +377,7 @@
 
             window.addEventListener('load', () => {
 
-                navigator.serviceWorker.register('./sw-v535-10-99.js?v=535.10.102')
+                navigator.serviceWorker.register('./sw-v535-10-99.js?v=535.10.103')
 
                     .then(registration => {
 
@@ -925,6 +925,37 @@
 
         });
 
+    </script>
+
+    <!-- Impronta Navideña Sutil (nieve ligera y guirnalda superior sin bloquear clics ni alterar colores/tipografía) -->
+    <style>
+        #asf-christmas-garland { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9997; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(220,38,38,0.75) 0 12px, rgba(22,163,74,0.75) 12px 24px, rgba(250,204,21,0.75) 24px 36px, rgba(248,250,252,0.7) 36px 48px); opacity: 0.7; }
+        #asf-christmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+        .asf-flake { position: fixed; top: -20px; color: #ffffff; user-select: none; pointer-events: none; opacity: 0.38; animation: asf-snow-fall linear infinite; }
+        @keyframes asf-snow-fall {
+            0% { transform: translateY(-20px) translateX(0); }
+            50% { transform: translateY(50vh) translateX(12px); }
+            100% { transform: translateY(105vh) translateX(-8px); }
+        }
+        @media (prefers-reduced-motion: reduce) { #asf-christmas-snow { display: none; } }
+    </style>
+    <div id="asf-christmas-garland" aria-hidden="true"></div>
+    <div id="asf-christmas-snow" aria-hidden="true"></div>
+    <script>
+        (function() {
+            const container = document.getElementById('asf-christmas-snow');
+            if (!container) return;
+            for (let i = 0; i < 16; i++) {
+                const f = document.createElement('span');
+                f.className = 'asf-flake';
+                f.textContent = i % 3 === 0 ? '❄' : '•';
+                f.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+                f.style.fontSize = (8 + Math.random() * 5).toFixed(1) + 'px';
+                f.style.animationDuration = (10 + Math.random() * 8).toFixed(2) + 's';
+                f.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
+                container.appendChild(f);
+            }
+        })();
     </script>
 
 </body>
