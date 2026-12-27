@@ -65,6 +65,25 @@ function renderStats(container) {
     const q2Pend = q2svcs.filter(s => s.status !== 'paid' && s.status !== 'Pagado');
     const sum = arr => arr.reduce((t, x) => t + (x.total || 0), 0);
 
+    const annual = typeof store.getAnnualSummary === 'function' ? store.getAnnualSummary() : {
+        year: cy,
+        nextYear: cy + 1,
+        totalServices: 0,
+        totalHours: 0,
+        totalEarnings: 0,
+        paidEarnings: 0,
+        pendingEarnings: 0,
+        bestMonthLabel: null,
+        bestMonthEarnings: 0,
+        bestMonthHours: 0,
+        topLocation: null,
+        topType: null,
+        quizCount: 0
+    };
+    const safeUserName = typeof escapeHTML === 'function' ? escapeHTML(store.user?.name || 'Oficial') : (store.user?.name || 'Oficial');
+    const safeTopLoc = typeof escapeHTML === 'function' ? escapeHTML(annual.topLocation || '') : (annual.topLocation || '');
+    const safeTopType = typeof escapeHTML === 'function' ? escapeHTML(annual.topType || '') : (annual.topType || '');
+
     container.innerHTML = `
         <div class="min-h-screen bg-background-light dark:bg-[#0a0c12] text-slate-900 dark:text-white">
             <header class="h-16 flex items-center justify-between px-4 border-b border-white/5 bg-background-light/80 dark:bg-[#0a0c12]/80 backdrop-blur-md sticky top-0 z-50">
@@ -76,6 +95,59 @@ function renderStats(container) {
             </header>
 
             <main class="p-5 space-y-8 pb-32 max-w-md mx-auto animate-fade-in">
+
+                <!-- Resumen Anual & Feliz Año Nuevo Juntos -->
+                <section id="annual-summary-card" class="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-br from-slate-900 via-[#0f172a] to-blue-950 border border-amber-400/35 text-white shadow-2xl space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                                ✨ Resumen del Año ${annual.year}
+                            </span>
+                            <h2 class="text-lg font-black mt-1.5 leading-tight text-white">¡Feliz Año Nuevo ${annual.nextYear} juntos, ${safeUserName}!</h2>
+                            <p class="text-[11px] text-slate-300 mt-1">Gracias por acompañarnos todo este ${annual.year} en Adicionales Santa Fe.</p>
+                        </div>
+                        <span class="material-symbols-outlined text-amber-300 text-3xl shrink-0">celebration</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <p class="text-[9px] font-bold text-blue-300 uppercase tracking-wider">Servicios ${annual.year}</p>
+                            <p class="text-xl font-black text-white mt-0.5">${annual.totalServices}</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <p class="text-[9px] font-bold text-purple-300 uppercase tracking-wider">Horas ${annual.year}</p>
+                            <p class="text-xl font-black text-white mt-0.5">${annual.totalHours.toFixed(1)}h</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <p class="text-[9px] font-bold text-emerald-300 uppercase tracking-wider">Total ${annual.year}</p>
+                            <p class="text-lg font-black text-emerald-300 mt-0.5">$${Math.round(annual.totalEarnings).toLocaleString('es-AR')}</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <p class="text-[9px] font-bold text-amber-300 uppercase tracking-wider">${annual.bestMonthLabel ? 'Mes Récord' : 'Simulacros ISEP'}</p>
+                            <p class="text-base font-black text-amber-200 mt-0.5 truncate">${annual.bestMonthLabel || annual.quizCount}</p>
+                        </div>
+                    </div>
+
+                    ${(annual.topLocation || annual.topType || annual.quizCount > 0) ? `
+                    <div class="text-[11px] text-slate-300 bg-white/5 rounded-2xl px-3.5 py-2.5 border border-white/10 space-y-1">
+                        ${annual.topLocation ? `<p class="truncate"><span class="text-slate-400">Destino más frecuente:</span> <strong class="text-white">${safeTopLoc}</strong></p>` : ''}
+                        <p class="truncate">
+                            ${annual.topType ? `<span class="text-slate-400">Modalidad principal:</span> <strong class="text-white">${safeTopType}</strong>` : ''}
+                            ${(annual.topType && annual.quizCount > 0) ? ' · ' : ''}
+                            ${annual.quizCount > 0 ? `<span class="text-slate-400">Simulacros ISEP:</span> <strong class="text-amber-300">${annual.quizCount}</strong>` : ''}
+                        </p>
+                    </div>
+                    ` : `
+                    <p class="text-[11px] text-slate-300 bg-white/5 rounded-2xl px-3.5 py-2.5 border border-white/10">
+                        Todavía no registraste servicios en ${annual.year}. ¡Arranquemos el ${annual.nextYear} con tu agenda al día!
+                    </p>
+                    `}
+
+                    <button onclick="store.generateAnnualShareCard(${annual.year})" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-base">ios_share</span>
+                        Compartir o Descargar mi Resumen ${annual.year}
+                    </button>
+                </section>
                 
                 <!-- KPI Grid -->
                 <div class="grid grid-cols-2 gap-4">

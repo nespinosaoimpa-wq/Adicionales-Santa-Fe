@@ -1465,6 +1465,308 @@ window.store = {
         }
     },
 
+    getAnnualSummary(targetYear) {
+        const now = new Date();
+        const parsedTarget = targetYear !== undefined && targetYear !== null ? parseInt(targetYear, 10) : NaN;
+        const year = !isNaN(parsedTarget) ? parsedTarget : ((now.getMonth() === 0 && now.getDate() <= 10) ? now.getFullYear() - 1 : now.getFullYear());
+        const mNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        const parseServiceDate = (raw) => {
+            if (!raw || typeof raw !== 'string') return null;
+            if (raw.includes('-')) {
+                const parts = raw.split('-');
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10) - 1;
+                if (!isNaN(y) && !isNaN(m) && m >= 0 && m <= 11) return { y, m };
+            } else if (raw.includes('/')) {
+                const parts = raw.split('/');
+                const m = parseInt(parts[1], 10) - 1;
+                const y = parseInt(parts[2], 10);
+                if (!isNaN(y) && !isNaN(m) && m >= 0 && m <= 11) return { y, m };
+            }
+            return null;
+        };
+
+        const yearServices = (this.services || []).filter(s => {
+            const parsed = parseServiceDate(s && s.date);
+            return parsed && parsed.y === year;
+        });
+
+        let totalHours = 0;
+        let totalEarnings = 0;
+        let paidEarnings = 0;
+        let pendingEarnings = 0;
+        const byMonth = Array(12).fill(0).map(() => ({ count: 0, hours: 0, earnings: 0 }));
+        const locationCounts = {};
+        const typeCounts = {};
+
+        yearServices.forEach(s => {
+            const hrs = parseFloat(s.hours) || 0;
+            const tot = parseFloat(s.total) || 0;
+            totalHours += hrs;
+            totalEarnings += tot;
+            if (s.status === 'paid' || s.status === 'Pagado') {
+                paidEarnings += tot;
+            } else {
+                pendingEarnings += tot;
+            }
+            const parsed = parseServiceDate(s.date);
+            if (parsed) {
+                byMonth[parsed.m].count += 1;
+                byMonth[parsed.m].hours += hrs;
+                byMonth[parsed.m].earnings += tot;
+            }
+            const loc = (s.location || '').trim();
+            if (loc) locationCounts[loc] = (locationCounts[loc] || 0) + 1;
+            const tp = (s.type || '').trim();
+            if (tp) typeCounts[tp] = (typeCounts[tp] || 0) + 1;
+        });
+
+        let bestMonthIndex = -1;
+        let bestMonthEarnings = 0;
+        let bestMonthHours = 0;
+        byMonth.forEach((mStat, idx) => {
+            if (mStat.count > 0 && (bestMonthIndex === -1 || mStat.earnings > bestMonthEarnings || (mStat.earnings === bestMonthEarnings && mStat.hours > bestMonthHours))) {
+                bestMonthIndex = idx;
+                bestMonthEarnings = mStat.earnings;
+                bestMonthHours = mStat.hours;
+            }
+        });
+
+        const pickTop = (map) => {
+            let bestKey = null;
+            let bestVal = 0;
+            Object.entries(map).forEach(([k, v]) => {
+                if (v > bestVal) { bestKey = k; bestVal = v; }
+            });
+            return bestKey;
+        };
+
+        let quizCount = 0;
+        try {
+            const qHist = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+            if (Array.isArray(qHist)) {
+                quizCount = qHist.filter(q => {
+                    if (!q) return false;
+                    if (!q.date && !q.timestamp) return true;
+                    const d = new Date(q.date || q.timestamp);
+                    return isNaN(d.getTime()) || d.getFullYear() === year;
+                }).length;
+            }
+        } catch (e) {}
+
+        return {
+            year,
+            nextYear: year + 1,
+            totalServices: yearServices.length,
+            totalHours,
+            totalEarnings,
+            paidEarnings,
+            pendingEarnings,
+            bestMonthLabel: bestMonthIndex >= 0 ? mNames[bestMonthIndex] : null,
+            bestMonthEarnings,
+            bestMonthHours,
+            topLocation: pickTop(locationCounts),
+            topType: pickTop(typeCounts),
+            quizCount
+        };
+    },
+
+    async generateAnnualShareCard(targetYear) {
+        const s = this.getAnnualSummary(targetYear);
+        const userName = (this.user?.name || 'Oficial').trim();
+
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 720;
+            canvas.height = 920;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas 2D no disponible');
+
+            const drawRoundedRectPath = (x, y, w, h, r) => {
+                const rad = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                if (typeof ctx.roundRect === 'function') {
+                    ctx.roundRect(x, y, w, h, rad);
+                    return;
+                }
+                ctx.moveTo(x + rad, y);
+                ctx.lineTo(x + w - rad, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+                ctx.lineTo(x + w, y + h - rad);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+                ctx.lineTo(x + rad, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+                ctx.lineTo(x, y + rad);
+                ctx.quadraticCurveTo(x, y, x + rad, y);
+                ctx.closePath();
+            };
+
+            // Background
+            const bg = ctx.createLinearGradient(0, 0, 720, 920);
+            bg.addColorStop(0, '#090d16');
+            bg.addColorStop(0.55, '#0f172a');
+            bg.addColorStop(1, '#172554');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 720, 920);
+
+            // Top festive accent bar (gold + blue)
+            const topBar = ctx.createLinearGradient(0, 0, 720, 0);
+            topBar.addColorStop(0, '#0d59f2');
+            topBar.addColorStop(0.5, '#f59e0b');
+            topBar.addColorStop(1, '#10b981');
+            ctx.fillStyle = topBar;
+            ctx.fillRect(0, 0, 720, 8);
+
+            // Subtle celebratory sparkles
+            const sparkles = [
+                [620, 82, 3, 'rgba(250,204,21,0.55)'],
+                [660, 130, 2, 'rgba(255,255,255,0.45)'],
+                [590, 140, 2, 'rgba(56,189,248,0.45)'],
+                [90, 760, 2.5, 'rgba(250,204,21,0.45)'],
+                [650, 740, 3, 'rgba(250,204,21,0.4)']
+            ];
+            sparkles.forEach(([x, y, r, color]) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Header
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.fillText(`RESUMEN ANUAL ${s.year} · CIERRE DE AÑO`, 48, 66);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.fillText('ADICIONALES SANTA FE', 48, 92);
+
+            // User name
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Inter, sans-serif';
+            ctx.fillText(userName.toUpperCase().slice(0, 24), 48, 152);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '16px Inter, sans-serif';
+            ctx.fillText(`Tu balance completo de actividad durante ${s.year}`, 48, 184);
+
+            // 2x2 Stat Boxes
+            const drawCard = (x, y, w, h, label, value, sub, accent) => {
+                ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 1.5;
+                drawRoundedRectPath(x, y, w, h, 22);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = accent;
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.fillText(label, x + 22, y + 36);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 34px Inter, sans-serif';
+                ctx.fillText(value, x + 22, y + 84);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '13px Inter, sans-serif';
+                ctx.fillText(sub, x + 22, y + 114);
+            };
+
+            drawCard(48, 226, 298, 140, 'SERVICIOS CUMPLIDOS', `${s.totalServices}`, `En todo el año ${s.year}`, '#60a5fa');
+            drawCard(374, 226, 298, 140, 'HORAS TRABAJADAS', `${s.totalHours.toFixed(1)}h`, `${Math.round(s.totalHours / 8)} turnos aprox. de 8h`, '#c084fc');
+            drawCard(48, 386, 298, 140, `TOTAL GENERADO ${s.year}`, `$${Math.round(s.totalEarnings).toLocaleString('es-AR')}`, 'Adicionales registrados', '#34d399');
+            drawCard(
+                374, 386, 298, 140,
+                s.bestMonthLabel ? 'MES RÉCORD' : 'SIMULADOR ISEP',
+                s.bestMonthLabel ? s.bestMonthLabel.toUpperCase() : `${s.quizCount}`,
+                s.bestMonthLabel ? `${s.bestMonthHours.toFixed(0)}h · $${Math.round(s.bestMonthEarnings).toLocaleString('es-AR')}` : 'Exámenes practicados',
+                '#fbbf24'
+            );
+
+            // Highlights strip
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            drawRoundedRectPath(48, 550, 624, 96, 18);
+            ctx.fill();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.fillText(`DESTINO FRECUENTE: ${(s.topLocation || 'Sin destino asignado').slice(0, 34)}`, 70, 588);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px Inter, sans-serif';
+            ctx.fillText(`MODALIDAD PRINCIPAL: ${(s.topType || 'General')} · SIMULACROS ISEP: ${s.quizCount}`, 70, 620);
+
+            // Happy New Year Box
+            const nyGrad = ctx.createLinearGradient(48, 674, 672, 834);
+            nyGrad.addColorStop(0, 'rgba(245,158,11,0.20)');
+            nyGrad.addColorStop(1, 'rgba(13,89,242,0.22)');
+            ctx.fillStyle = nyGrad;
+            ctx.strokeStyle = 'rgba(251,191,36,0.45)';
+            ctx.lineWidth = 1.5;
+            drawRoundedRectPath(48, 674, 624, 150, 24);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 26px Inter, sans-serif';
+            ctx.fillText(`¡FELIZ AÑO NUEVO ${s.nextYear} JUNTOS!`, 74, 728);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '16px Inter, sans-serif';
+            ctx.fillText('Gracias por acompañarnos y confiar cada servicio del año.', 74, 764);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '15px Inter, sans-serif';
+            ctx.fillText(`Vamos por un ${s.nextYear} más ordenado, seguro y con más logros.`, 74, 792);
+
+            // Footer
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px Inter, sans-serif';
+            ctx.fillText('Adicionales Santa Fe · adicionalessantafe.com.ar', 48, 878);
+
+            const filename = `mi_resumen_anual_${s.year}_asf.png`;
+            const blob = await new Promise(resolve => {
+                if (typeof canvas.toBlob === 'function') {
+                    canvas.toBlob(resolve, 'image/png');
+                } else {
+                    resolve(null);
+                }
+            });
+
+            if (blob && typeof File === 'function' && navigator.canShare) {
+                try {
+                    const file = new File([blob], filename, { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: `Mi Resumen ${s.year} - Adicionales Santa Fe`,
+                            text: `Resumen ${s.year} en Adicionales Santa Fe: ${s.totalServices} servicios y ${s.totalHours.toFixed(1)} horas cumplidas. ¡Feliz Año Nuevo ${s.nextYear}!`,
+                            files: [file]
+                        });
+                        showToast('✅ ¡Resumen anual compartido!');
+                        return;
+                    }
+                } catch (shareErr) {
+                    if (shareErr && shareErr.name === 'AbortError') return;
+                    console.warn('Share sheet fallback to download:', shareErr);
+                }
+            }
+
+            const downloadUrl = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (blob) {
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            }
+            showToast('📥 Resumen anual descargado');
+        } catch (e) {
+            console.error('Annual share card error:', e);
+            showToast('Error al generar tarjeta anual');
+        }
+    },
+
     isAdmin() {
         if (!this.user) return false;
         const lower = (this.user.email || '').toLowerCase().trim();

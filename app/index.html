@@ -56,7 +56,7 @@
 
 
 
-    <meta name="app-version" content="v535.10.103">
+    <meta name="app-version" content="v535.10.104">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="https://adicionalessantafe.com.ar/app/">
 
@@ -204,7 +204,7 @@
 
         // Dynamic PWA Cache Buster & Auto-Updater
 
-        const CURRENT_VERSION = document.querySelector('meta[name="app-version"]')?.content || 'v535.10.103';
+        const CURRENT_VERSION = document.querySelector('meta[name="app-version"]')?.content || 'v535.10.104';
 
         try {
 
@@ -377,7 +377,7 @@
 
             window.addEventListener('load', () => {
 
-                navigator.serviceWorker.register('./sw-v535-10-99.js?v=535.10.103')
+                navigator.serviceWorker.register('./sw-v535-10-99.js?v=535.10.104')
 
                     .then(registration => {
 
@@ -805,9 +805,9 @@
 
     <script src="js/components.js?v=535.10.101" defer></script>
 
-    <script src="js/store.js?v=535.10.102" defer></script>
+    <script src="js/store.js?v=535.10.104" defer></script>
 
-    <script src="js/router.js?v=535.10.102" defer></script>
+    <script src="js/router.js?v=535.10.104" defer></script>
 
     <script src="js/data/directory.js?v=535.10.94" defer></script>
 
@@ -823,7 +823,7 @@
 
     <script src="js/views/legal.js?v=535.10.101" defer></script>
 
-    <script src="js/views/agenda.js?v=535.10.101" defer></script>
+    <script src="js/views/agenda.js?v=535.10.104" defer></script>
 
     <script src="js/views/register.js?v=535.10.94" defer></script>
 
@@ -958,6 +958,68 @@
         })();
     </script>
 
+
+<!-- Impronta Navidena Profesional -->
+<style>
+.asf-hat{position:absolute;top:-11px;right:-8px;width:26px;height:22px;transform:rotate(16deg);pointer-events:none;z-index:20;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.asf-balls{display:inline-flex;align-items:center;gap:8px;pointer-events:none;user-select:none}
+.asf-balls-card{position:absolute;top:10px;right:14px;z-index:12}
+.asf-ball-wrap{display:inline-flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.asf-ring{width:5px;height:5px;border:1.4px solid #e2e8f0;border-radius:50%;margin-bottom:-2px}
+.asf-cap{width:7px;height:4px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#94a3b8,#f8fafc 45%,#64748b);border:1px solid rgba(15,23,42,.55);margin-bottom:-1px;z-index:2}
+.asf-orb{position:relative;width:13px;height:13px;border-radius:50%;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
+.asf-orb:after{content:'';position:absolute;top:1.5px;left:2.5px;width:6px;height:4px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,0));transform:rotate(-22deg)}
+.asf-orb-r{background:radial-gradient(circle at 65% 70%,#ff6b6b 0%,#dc2626 48%,#7f1d1d 100%)}
+.asf-orb-g{background:radial-gradient(circle at 65% 70%,#fde047 0%,#eab308 50%,#854d0e 100%)}
+.asf-orb-s{background:radial-gradient(circle at 65% 70%,#f8fafc 0%,#93c5fd 48%,#1e3a8a 100%)}
+</style>
+<script>
+(function(){
+  var hat='<svg class="asf-hat" viewBox="0 0 64 52"><path d="M10 36C14 14 34 6 48 16c6 4 8 12 6 18l-8-2c0-6-3-11-8-13-10-4-19 3-21 17z" fill="#dc2626"/><path d="M8 34q23-4 44 1l-2 8q-20-4-41-1z" fill="#f8fafc"/><circle cx="55" cy="35" r="5.5" fill="#f8fafc"/></svg>';
+  function makeBalls(extra){
+    var box=document.createElement('div');
+    box.className='asf-balls '+(extra||'');
+    box.setAttribute('aria-hidden','true');
+    ['asf-orb-r','asf-orb-g','asf-orb-s'].forEach(function(cls){
+      var w=document.createElement('span');
+      w.className='asf-ball-wrap';
+      w.innerHTML='<span class="asf-ring"></span><span class="asf-cap"></span><span class="asf-orb '+cls+'"></span>';
+      box.appendChild(w);
+    });
+    return box;
+  }
+  function applyNav(){
+    if(window.ASF_NAVIDAD===false)return;
+    var wb=document.getElementById('welcome-back-card');
+    if(wb&&!wb.dataset.asfDone){
+      wb.dataset.asfDone='1';
+      if(getComputedStyle(wb).position==='static')wb.style.position='relative';
+      wb.insertAdjacentHTML('afterbegin',hat);
+      wb.appendChild(makeBalls('asf-balls-card'));
+    }
+    var cards=document.querySelectorAll('.glass-card'),count=0;
+    for(var i=0;i<cards.length&&count<3;i++){
+      var c=cards[i];
+      if(c.closest('#welcome-back-card')||c.closest('nav')||c.offsetHeight<70)continue;
+      if(!c.dataset.asfDone){
+        c.dataset.asfDone='1';
+        if(getComputedStyle(c).position==='static')c.style.position='relative';
+        c.appendChild(makeBalls('asf-balls-card'));
+      }
+      count++;
+    }
+  }
+  var _rafId = 0;
+  function scheduleNav(){
+    if(_rafId)return;
+    _rafId=requestAnimationFrame(function(){ _rafId=0; applyNav(); });
+  }
+  window.asfPreviewNav=applyNav;
+  setTimeout(applyNav,300);
+  var _appRoot=document.getElementById('main-content')||document.getElementById('app')||document.body;
+  new MutationObserver(scheduleNav).observe(_appRoot,{childList:true,subtree:true});
+})();
+</script>
 </body>
 
 </html>

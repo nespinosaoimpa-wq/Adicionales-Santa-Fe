@@ -24,6 +24,9 @@ function renderAgenda(container) {
 
     const hasCursosAccess = (typeof window._hasCursosAccess === 'function') && window._hasCursosAccess();
     const hasIsepPro = (typeof _isIsepPro === 'function') && _isIsepPro();
+    const nowDate = new Date();
+    const isYearEndSeason = nowDate.getMonth() === 11 || (nowDate.getMonth() === 0 && nowDate.getDate() <= 10);
+    const wrapYear = (nowDate.getMonth() === 0 && nowDate.getDate() <= 10) ? nowDate.getFullYear() - 1 : nowDate.getFullYear();
 
     const html = `
         <!-- Header -->
@@ -124,6 +127,16 @@ function renderAgenda(container) {
                         </button>
                     </div>
                 `}
+
+                ${isYearEndSeason ? `
+                    <div onclick="router.navigateTo('#stats')" class="cursor-pointer px-3 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/80 to-blue-600/15 border border-amber-400/35 flex items-center justify-between gap-2 hover:border-amber-300/60 active:scale-[0.99] transition-all">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-amber-300 text-base shrink-0">celebration</span>
+                            <span class="text-[11px] font-bold text-amber-100 truncate">Resumen ${wrapYear} · ¡Feliz Año Nuevo ${wrapYear + 1} juntos!</span>
+                        </div>
+                        <span class="text-[10px] font-black text-amber-300 shrink-0 flex items-center gap-0.5">Ver <span class="material-symbols-outlined text-xs">arrow_forward</span></span>
+                    </div>
+                ` : ''}
             </div>
 
             <!-- Next Shift Hero Card -->

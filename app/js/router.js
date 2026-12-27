@@ -40,7 +40,7 @@ const LAZY_ROUTE_SCRIPTS = {
     '#admin/metricas': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/admin.js?v=535.10.102'],
     '#admin/auditoria': ['js/views/auditoria.js?v=535.10.94'],
     '#diagnostics': ['js/views/diagnostics.js?v=535.10.94'],
-    '#stats': ['https://cdn.jsdelivr.net/npm/chart.js', 'js/views/stats.js?v=535.10.102'],
+    '#stats': ['js/views/stats.js?v=535.10.104'],
     '#financial': ['https://cdn.jsdelivr.net/npm/chart.js'],
     '#asistente/actas': [
         'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',

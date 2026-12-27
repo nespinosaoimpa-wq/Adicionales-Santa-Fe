@@ -142,6 +142,39 @@ class TestAppIntegrity(unittest.TestCase):
             self.assertNotIn("SAMEORIGIN", cfg_raw, f"{cfg_name} X-Frame-Options SAMEORIGIN blocks AdSense Preview iframe")
             self.assertIn("adsense.google.com", cfg_raw, f"{cfg_name} must allow AdSense Preview framing")
 
+    def test_pwa_icons_and_sw_precache_sync(self):
+        """Verify all referenced PWA icons exist on disk and SW ASSETS match HTML/Router query strings."""
+        for mf_rel, base in [("manifest.json", WORKSPACE_ROOT), ("app/manifest.json", APP_DIR)]:
+            with open(os.path.join(WORKSPACE_ROOT, mf_rel), "r", encoding="utf-8") as f:
+                mf = json.load(f)
+            for ico in mf.get("icons", []):
+                clean_src = ico["src"].split("?")[0].lstrip("/")
+                self.assertTrue(os.path.exists(os.path.join(base, clean_src)), f"Missing manifest icon in {mf_rel}: {clean_src}")
+
+        self.assertTrue(os.path.exists(os.path.join(APP_DIR, "assets", "icon-192.png")))
+        self.assertTrue(os.path.exists(os.path.join(WORKSPACE_ROOT, "assets", "icon-192.png")))
+
+        with open(os.path.join(APP_DIR, "sw-v535-10-99.js"), "r", encoding="utf-8") as f:
+            sw_code = f.read()
+        sw_assets_block = sw_code.split("const ASSETS = [")[1].split("];")[0]
+        sw_assets = set(re.findall(r"['\"]([^'\"]+)['\"]", sw_assets_block))
+
+        with open(os.path.join(APP_DIR, "index.html"), "r", encoding="utf-8") as f:
+            app_html = f.read()
+        for url in re.findall(r'(?:src|href)=["\']([^"\']+)["\']', app_html):
+            if url.startswith(("http", "//", "#", "data:")) or "sw-v" in url:
+                continue
+            if url.endswith((".js", ".css")) or ".js?v=" in url or ".css?v=" in url:
+                self.assertIn("./" + url.lstrip("./"), sw_assets, f"SW ASSETS missing exact app/index.html entry: {url}")
+
+        with open(os.path.join(APP_DIR, "js", "router.js"), "r", encoding="utf-8") as f:
+            router_code = f.read()
+        lazy_block = router_code.split("const LAZY_ROUTE_SCRIPTS = {")[1].split("};")[0]
+        for url in re.findall(r"['\"]([^'\"]+)['\"]", lazy_block):
+            if url.startswith("#") or url.startswith("http"):
+                continue
+            self.assertIn("./" + url.lstrip("./"), sw_assets, f"SW ASSETS missing exact router lazy entry: {url}")
+
 if __name__ == "__main__":
     unittest.main()
 
